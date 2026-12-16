@@ -1,0 +1,61 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "call-without-context",
+      "path": "capability_boundary_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "4572e08642df253fba4926f5d2fe47e6d86843c8fbdab79fa6f0cd795d7bc3d4",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "reference_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "2953791d640ab9d41187b1368072311dbf87183d90fd106238e1520011a572d5",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "reference_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "62c0716cb22f1a3acebf36729c87c8708a122226de5a2ec161b938ad30b49196",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "reference_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "a77bf5be9bf9a6be43d56e1d8c71742e1bfb8c271b008003b68a2f0d93c6f505",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "tenancy_boundary_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "77a3645537844571cb751be39a5355f18fc6493d7c35754b9b08189821e4391b",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "transport_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "19a03844392e04e0851654ca74a18c631195512cd62909fd8931961af1f26118",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "transport_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "3b751091ad45241b2b1c3067abc446972d2a0ca30ae5459d1877ee15caec36c4",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "transport_test.go",
+      "message_key": "nil-map-write",
+      "source_fingerprint": "454213f291acb0abfd4d50d171fdd3218d020784b927334db434c1772ba53a16",
+      "count": 1
+    }
+  ]
+}

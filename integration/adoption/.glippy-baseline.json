@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "call-without-context",
+      "path": "adoption_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "0d79c826029e800b81ba57af77709161db41665a2aef43868cf000c00d9bcfa7",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "roles_test.go",
+      "message_key": "nil-dereference",
+      "source_fingerprint": "3cc7e273b2280872657960b20f00d477079768ebae37c75a3aa73cf6822b0258",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "workloads_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "3e400cc5a8e31751411c9bf726123d2328864e6eda5eb0c4a40f03b38edf0059",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "workloads_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "ec076ed218f797ca482e91c373ae82f65b508c98ac0058442246200de4e3e963",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "workloads_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "ee28ca2fef91301413de56125012389a61780b3d55c077835c93d2cf2717a6bf",
+      "count": 1
+    }
+  ]
+}
