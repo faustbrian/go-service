@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "exit-after-defer",
+      "path": "cmd/queue-skew-probe/main.go",
+      "message_key": "exit-after-defer",
+      "source_fingerprint": "d3302dd88cdf06ed3159ec542dba3e1b16ed4ffec4fc65780c66fc50c76736ea",
+      "count": 1
+    },
+    {
+      "rule_id": "shadowed-error",
+      "path": "cmd/queue-skew-probe/main.go",
+      "message_key": "shadowed-error",
+      "source_fingerprint": "0f8934d7ec57cd5c65ec948745c7af106be230631debe2700ff23799c377ddb9",
+      "count": 1
+    },
+    {
+      "rule_id": "callee-drops-context",
+      "path": "recovery.go",
+      "message_key": "callee-drops-context",
+      "source_fingerprint": "3ed20dadeafe5db85b5340c89993499ff4d665cfe30907c3a59900ef9549933f",
+      "count": 1
+    },
+    {
+      "rule_id": "sql-transaction-not-completed",
+      "path": "recovery.go",
+      "message_key": "transaction-not-completed",
+      "source_fingerprint": "27322d592a95cbf413cb8872d19438a813e69cd611d9df2194b399524daeeada",
+      "count": 1
+    },
+    {
+      "rule_id": "callee-drops-context",
+      "path": "reference.go",
+      "message_key": "callee-drops-context",
+      "source_fingerprint": "5d43660f3927c8cb417088b0e9c27652efc5c3103da122eb2a092bdcb8922a64",
+      "count": 1
+    },
+    {
+      "rule_id": "callee-drops-context",
+      "path": "reference.go",
+      "message_key": "callee-drops-context",
+      "source_fingerprint": "a7651aab1bb389a21e6d8789b5cc0ada3ddfe34a16e348d5f65df301104e5eaa",
+      "count": 1
+    }
+  ]
+}

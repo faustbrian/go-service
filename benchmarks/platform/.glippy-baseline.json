@@ -1,0 +1,68 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "call-without-context",
+      "path": "benchmark_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "fd14f55ab777a9e4209ed77406e2d020e4e8626316a68a8a8f8fea7bc195925a",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "cmd/echo/main.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "384a4411354d6e7de6c8cdcd188fc10769da04886ec11d6d492685a26436b3f0",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "equivalence_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "bdb44c54efd4aa62d5411ea91821b147f2e6b43c6c3babe8f91d6a6148dc383c",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "internal/processcore/process_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "5db85ecf41a2e90002c92ad7c94e6a1793f31128bf7554d1cd55a19579ba14a3",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "internal/workload/cancellation_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "4e44056877c53a83759fb1278eb000e146542737c9172b04b96949850919e79a",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "internal/workload/workload_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "ccda9e85e3fd23865ebc20fd8e7a818d99da0cd63d241ea447d64100d93c5933",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "platform.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "1bbbb668396ce3e6a9a1e3d0d1d065f8e32a932d1788f1082fe90e4a06d319f1",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "process_equivalence_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "648ff69df88e5759c98e14c27b3ff4c8d6ffcf61008f113028d2860a2467f60d",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "process_equivalence_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "cb26fdb46c19e37e9f33cb4cbe5a131476fb68b113a66330b9ca368739cfc0cd",
+      "count": 1
+    }
+  ]
+}

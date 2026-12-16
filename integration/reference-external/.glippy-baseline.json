@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "resource-not-closed",
+      "path": "local_envelope_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "d5632644d33090e79428c2b46498eefcf3717f894f94350f8b7bccd2c6fadd7a",
+      "count": 1
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "reference.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "6cbf51facc1542a74c7660bfe64208aa68678883ca108d3712f9163869f197a9",
+      "count": 1
+    }
+  ]
+}

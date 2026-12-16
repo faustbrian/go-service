@@ -1,0 +1,61 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "call-without-context",
+      "path": "authentication_v2_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "0fa80ddbf9f2069a42b9c5edaa23c2722659e5cf1b1e74596511a5f82379cab8",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "compatibility_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "ad3f299baa73b91e5789fbf1312fd88ad3a9aa3766e3b6f76bf73275037e91a5",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "generated_handler_composition_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "782515c6599668b51b1fa685c1bfe5a56cb370d543f8c94f5cb363fb4c84cc9f",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "generated_handler_composition_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "babc220ef8c83a7fdf08b3fd7cab9ffc9da0678d0e5ca6ae73cf50fefd94ccf0",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "generated_handler_composition_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "ef32d617d7a20e3e66c966019982b3f340e71187bbc37c059456176b12081899",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "generated_handler_current_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "350914b233e1c6adf2dbd2a94549b66d4f3531f4301bdbe591a6830a55cc5f01",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "generated_handler_current_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "2264d787f494b7dec2a4ccbd333b7aee9af1abc3f694bed5705aeee5c83c52cd",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "generated_handler_current_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "e4493821b75f6b52d21a5f55a0161e28ebf197a1fccd7d9df5994238b10eb808",
+      "count": 1
+    }
+  ]
+}

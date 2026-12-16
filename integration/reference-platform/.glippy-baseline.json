@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "exit-after-defer",
+      "path": "cmd/platform-load/main.go",
+      "message_key": "exit-after-defer",
+      "source_fingerprint": "d3302dd88cdf06ed3159ec542dba3e1b16ed4ffec4fc65780c66fc50c76736ea",
+      "count": 2
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "reference_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "a77bf5be9bf9a6be43d56e1d8c71742e1bfb8c271b008003b68a2f0d93c6f505",
+      "count": 1
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "reference_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "baa064f50d4f4167cdcebcf1f1aae2f98d6a4e153a8337d0055d186d65344b7d",
+      "count": 2
+    },
+    {
+      "rule_id": "call-without-context",
+      "path": "reference_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "cc849a65b2f2ee94b49c6d76aa843c888cb1ac2ba25106f725f1335e78d9392c",
+      "count": 1
+    }
+  ]
+}
