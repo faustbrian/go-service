@@ -9,6 +9,13 @@
       "count": 1
     },
     {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "cmd/echo/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "2c2139363b9cfa4ea967f6381231e8390642c8056e1e2f50ef5498a49894ec52",
+      "count": 1
+    },
+    {
       "rule_id": "resource-not-closed",
       "path": "cmd/echo/main.go",
       "message_key": "resource-not-closed",
@@ -16,10 +23,164 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "cmd/fiber/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "5888d0e1827be654b021e8bb65cbff2f00a4c359c604e126ffaf0fd64fcd059c",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/fiber/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "712037f45d664a3a62666052fa66559e00650f5871f1a2f64c0d3636e14be064",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "cmd/fiber/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "2c2139363b9cfa4ea967f6381231e8390642c8056e1e2f50ef5498a49894ec52",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "cmd/gin/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "2c2139363b9cfa4ea967f6381231e8390642c8056e1e2f50ef5498a49894ec52",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/lowlevel/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "5888d0e1827be654b021e8bb65cbff2f00a4c359c604e126ffaf0fd64fcd059c",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/lowlevel/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "712037f45d664a3a62666052fa66559e00650f5871f1a2f64c0d3636e14be064",
+      "count": 4
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "2822f4bc647205fe1b7debe4d0b7738ba17952087b82f5b986ac15006a2adb7b",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "3ef901778e168a9d8e3b434fad82f6bfceb6f10cb5903e099f277221b3360fe6",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "43188944c112fc34e0bf581b9190597f00c01d014bbe44de384355395c641251",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "4b977eebc9f116468f4092904b9a1ef6ba6847f06ef5f30be4b40bbd3eac0404",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "726e7104b8c5bf4f86f47bd8ca6f24a69e766ff13157c633a1e545b02b292300",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "82f040a3634b91bed453e4e104075e83132ba3a55c701b9e531cd93ba6e01a30",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "a8694f96edeb94cb4f8003e7e5070de4808770660c6e9e7a695fc776cc8f8c21",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "c43152a482cfabf78b563d74919295ac4308567d18e580d5d4f4f15f407648de",
+      "count": 2
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "cb67a65c5e3e4974464b016a1e2ff9d08b88135eb5aa6dc8663a738bd0f17bbd",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "cmd/measure/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "d3302dd88cdf06ed3159ec542dba3e1b16ed4ffec4fc65780c66fc50c76736ea",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/polish.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "3bb89effa23092b79e82a53b7d653660ffe15f9785045f98d96996f9bc5d322d",
+      "count": 2
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/polish.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "438c013062c6c787f74f21015984df65124a8391b2a6a722e7ed736ef2d820fc",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/measure/polish.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "d0ea53f1ecbe0d55cbd082bb9c19eb455d889b5d33a5b01820229e05156fd2bf",
+      "count": 1
+    },
+    {
       "rule_id": "call-without-context",
       "path": "equivalence_test.go",
       "message_key": "call-without-context",
       "source_fingerprint": "bdb44c54efd4aa62d5411ea91821b147f2e6b43c6c3babe8f91d6a6148dc383c",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "internal/processcore/process.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "53cdaaac0ca5238995c14acd53759fe4d373a092976fb5a9d22e4d8d1b023e99",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "internal/processcore/process.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "5888d0e1827be654b021e8bb65cbff2f00a4c359c604e126ffaf0fd64fcd059c",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "internal/processcore/process.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "998cd72345ee1d8ec4f4ddf33835bf3ef1604f8b66a978c49312c190ceaa449f",
       "count": 1
     },
     {
@@ -37,10 +198,45 @@
       "count": 1
     },
     {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "internal/workload/workload.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "6d5be569ad4c12ebc816eae6b40de08e517fcaae85a3dd84ff97e5e5e50286da",
+      "count": 1
+    },
+    {
       "rule_id": "call-without-context",
       "path": "internal/workload/workload_test.go",
       "message_key": "call-without-context",
       "source_fingerprint": "ccda9e85e3fd23865ebc20fd8e7a818d99da0cd63d241ea447d64100d93c5933",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "platform.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "3fa6af1cfda557d41f061f12a42790ae90ffca30377fa54713e3765643eb8675",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "platform.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "476a85d113f837f1c7cca05e48d9e74c6bd4206ecadb34ef5211fc597ea95c0d",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "platform.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "961de7fb5666f02e577fc7037f94908a8386bb151132a82a982e73cccf7b883b",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "platform.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "db177a82dad01ffcfb7df07fa6b1e7e002d18e93c931844c673ee71b8b8af029",
       "count": 1
     },
     {

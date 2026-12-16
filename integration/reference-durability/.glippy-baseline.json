@@ -2,9 +2,23 @@
   "schema_version": 2,
   "entries": [
     {
+      "rule_id": "context/no-background",
+      "path": "cmd/queue-skew-probe/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "55f8d7b59799085fb05a85b0e4cab8f2c92fabde83009292d70baf7f4a9dda04",
+      "count": 1
+    },
+    {
       "rule_id": "exit-after-defer",
       "path": "cmd/queue-skew-probe/main.go",
       "message_key": "exit-after-defer",
+      "source_fingerprint": "d3302dd88cdf06ed3159ec542dba3e1b16ed4ffec4fc65780c66fc50c76736ea",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "cmd/queue-skew-probe/main.go",
+      "message_key": "noprocesscontrol",
       "source_fingerprint": "d3302dd88cdf06ed3159ec542dba3e1b16ed4ffec4fc65780c66fc50c76736ea",
       "count": 1
     },
@@ -16,10 +30,45 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "cmd/recovery-probe/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "712037f45d664a3a62666052fa66559e00650f5871f1a2f64c0d3636e14be064",
+      "count": 4
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "cmd/recovery-probe/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "d3302dd88cdf06ed3159ec542dba3e1b16ed4ffec4fc65780c66fc50c76736ea",
+      "count": 1
+    },
+    {
       "rule_id": "callee-drops-context",
       "path": "recovery.go",
       "message_key": "callee-drops-context",
       "source_fingerprint": "3ed20dadeafe5db85b5340c89993499ff4d665cfe30907c3a59900ef9549933f",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "recovery.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "0656f1b4f685fa35dea68f2a8f669e2d62a6c4629e73647add8f50ba317b172a",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "recovery.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "2d52c89239ab32263537a0b0cc3af9b71d476eca735656bb3faf0f6657c76859",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "recovery.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "c3662796d8d54b62679fad4895bfedc303d74241d96cae881d244d214356989f",
       "count": 1
     },
     {
@@ -42,6 +91,20 @@
       "message_key": "callee-drops-context",
       "source_fingerprint": "a7651aab1bb389a21e6d8789b5cc0ada3ddfe34a16e348d5f65df301104e5eaa",
       "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "reference.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "4ab7cd6ccf22120077e9c935e2e69bd4f97b3e5b84a77016800da917f92620b9",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "reference.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "dd4dd060d1068db52a51ddcb8f840c0d49ba16ce834119f631542797a262cd46",
+      "count": 2
     }
   ]
 }
