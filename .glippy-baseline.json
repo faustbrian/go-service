@@ -16,6 +16,55 @@
       "count": 1
     },
     {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "examples/http-api/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "b87dedc1a4b3aa329d8543dd423028d6b44ce0447df24fda59edea6b723c0760",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "examples/ingester/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "cc94db7d77da4c600205dfdd5de27593f88712885e93bd501a30580847bc92e2",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "examples/migration/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "23160dbf144107c858a39927df2ed0d4641a32120a3cb9407b83750a08e9cf02",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "examples/mixed-role/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "806be73d40491afd396cb5b1dc41d82e0bbf31115c953e6183daed21ed3cd2eb",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "examples/rpc/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "d263b60cd09bc6286db67bf4c3844d6703f37ece2e27df4ad5af77ceab8618e9",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "examples/scheduled-command/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "9e8252499df220a664d218e1b6d73a9aff94a4e3ef8d3eef64e3c857f7d1f8e8",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "examples/worker/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "201c0d8e38ba73709c8fd08cbed23154bb1789fe9f34bb2bf45361ad6c96d232",
+      "count": 1
+    },
+    {
       "rule_id": "call-without-context",
       "path": "healthhttp/benchmark_test.go",
       "message_key": "call-without-context",
@@ -135,6 +184,41 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "lifecycle.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "05251661948babb819179c9aabe8ab1ec0bcacb03407ccdee1a94c3c465a6178",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "lifecycle.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "4cef2f37d7a8fad5383d0d861d5ac66628793cc907b9242533d71dc53b9ac9d8",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "lifecycle.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "ab08227710d4f1c39189148a19e3a7d4d0f0a99671a3adb691cb02d394cd4ac2",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "lifecycle.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "5d3396521aac11ac56f0ce31419d4155703f05459986f2ae8b6f72b481c4539a",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "lifecycle.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "7490dccb87955955c85a48b8340f8fe8a5b98cf5ce374cfa3d9293766176894d",
+      "count": 1
+    },
+    {
       "rule_id": "error-type-assertion",
       "path": "lifecycle.go",
       "message_key": "error-type-switch-case",
@@ -240,6 +324,20 @@
       "count": 1
     },
     {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "observability.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "1a8274915ec7a8572712438d97a471784404f91ec9210d955dda2298176d7a22",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "observability.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "fbd1522d267f55cd7738c27f9d3b1c3ed77ab98fd4dc1b7f595ea3a653d31a0c",
+      "count": 1
+    },
+    {
       "rule_id": "call-without-context",
       "path": "observability_internal_test.go",
       "message_key": "call-without-context",
@@ -251,6 +349,13 @@
       "path": "observability_internal_test.go",
       "message_key": "call-without-context",
       "source_fingerprint": "510c4010f664dde2450625cb02e25635604f3b997716fdeec4462c6a5802ad6b",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "owned.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "170d732058a0b9de7fe055e4d83c96f91f1edc7bb347f9e54afc4bee8daa4053",
       "count": 1
     },
     {
@@ -314,6 +419,34 @@
       "path": "platform.go",
       "message_key": "callee-drops-context",
       "source_fingerprint": "f3f52cb245a50a7c0792bd169bfd612eb90b1c858cae8112f8a87043618f9638",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "platform.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "56481a0bb603e07f966268b0fb263227b9a0150cb7551fda7e7b93bf72611f01",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "platform.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "6e44eca9ee1908a9eb2487313559e063fdaeb90d8a3dea1dd809a7676b6ba527",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "platform.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "998cd72345ee1d8ec4f4ddf33835bf3ef1604f8b66a978c49312c190ceaa449f",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "platform.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "f931018761cfbc976e7f83b8ddc7f9de3adfcde0b11d6990801fa2020624e3fe",
       "count": 1
     },
     {
@@ -678,6 +811,13 @@
       "path": "run.go",
       "message_key": "callee-drops-context",
       "source_fingerprint": "d8c1715d5a558d3cdb0382ffaf4571dd7055e0bcc75a57b02d07e9a3cd5f5e98",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "run.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "553c6eadce7579ae46768d9262af7701c5059a9ad95c72dc69f87d4f6d2c06af",
       "count": 1
     },
     {
@@ -1087,6 +1227,13 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "serverhttp/server.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "aa8bcb98bd9e4e103e83e4c8a1f6e2046912015136ac237481a500cf91beb8a6",
+      "count": 1
+    },
+    {
       "rule_id": "call-without-context",
       "path": "serverhttp/server_test.go",
       "message_key": "call-without-context",
@@ -1204,6 +1351,20 @@
       "message_key": "call-without-context",
       "source_fingerprint": "be666090a18501602c751cc2e20a1886a202fbcccab15a51043b52d74c89852e",
       "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "shutdown_budget.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "10245dd6038f13cbf7f6ae12fe04a7dfa2e6e5cdd7ca50c11be7dd7e95f7dd11",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "shutdown_budget.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "9afe62721c2477c9c605e6bee435c0cfa22f5ae1aee9bcd5d4dde9a3ea1f8b90",
+      "count": 2
     }
   ]
 }
