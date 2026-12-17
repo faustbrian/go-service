@@ -45,9 +45,8 @@ Inbound trust is off by default. When enabled, IDs must be non-empty HTTP tokens
 within the configured maximum length. Whitespace, separators, control bytes,
 and header-injection content are rejected.
 
-## `make check` cannot find tools
+## `scripts/check.sh` cannot find tools
 
-Install Go and the standard POSIX shell tools. `make check` delegates tool
-selection and isolation to the checksum-qualified `go-library-tools` version
-declared in `.golib.yaml`. Follow the [contributor installation guidance](../CONTRIBUTING.md)
-to use that released CLI locally rather than an ad hoc replacement version.
+Install Go and the standard POSIX shell tools. `scripts/check.sh` runs every
+tool through `go tool` with the versions pinned in `tools/go.mod`, so no other
+installation is needed. See the [contributor guidance](../CONTRIBUTING.md).

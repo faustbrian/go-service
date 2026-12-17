@@ -21,20 +21,18 @@ test handler from allocating an unbounded retained result. Bytes past the
 requested limit are discarded during each write, not buffered and truncated
 afterward.
 
-`make check` delegates bounded repository checks to the released `go-library-tools`
-CLI. The immutable workflow validates the syntax and expression contracts of
-the root `.github/workflows/ci.yml`. Root architecture tests use `go list` and
+`scripts/check.sh` runs the repository checks with tools pinned in
+`tools/go.mod`. Root architecture tests use `go list` and
 Go's parser to enforce the exact allowed production dependency graph and reject
 `init` functions. A package cannot silently acquire an optional SDK, another
 runtime concern, or import-time side effect while the complete gate remains
 green.
 
-The released CLI checks the isolated `compatibility` module as an independent
-catalog entry. Full composition/race and reachable vulnerability qualification
-remain explicit through `make check-full`, with the root Go 1.27.3 producer;
-the module minimum remains Go 1.27.0. The selected root lifecycle race is not
+`scripts/check.sh` checks the isolated `compatibility` module as an
+independent module, with race detection and govulncheck; the module minimum
+remains Go 1.27.0. The selected root lifecycle race is not
 proof of every composed service. See [contributing](../CONTRIBUTING.md#verification)
-for the bounded/full split and durability service requirements.
+for the durability service requirements.
 
 `make -f verification/package.mk kubernetes` is the explicit
 disposable-cluster lifecycle gate. It is not

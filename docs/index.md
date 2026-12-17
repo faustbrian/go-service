@@ -1,6 +1,6 @@
 # Service documentation map
 
-[Repository README](../README.md) · [Current Golib portal](https://github.com/faustbrian/go-library-tools/blob/main/docs/ecosystem/README.md) · [Published ecosystem snapshot](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md)
+[Repository README](../README.md)
 
 `service` owns process-local lifecycle, supervision, HTTP serving, and probes.
 Applications own configuration, policy, infrastructure clients, transport
@@ -42,15 +42,12 @@ applications or separately released libraries.
 - [Track, Postal, and Location adoption fixtures](../integration/adoption/README.md),
   [compatibility harness](../compatibility/README.md), and
   [comparison benchmark methodology](../benchmarks/platform/README.md).
-- [Release evidence matrix](evidence.md), [hardening evidence](hardening.md),
-  and [source-documentation audit](source-documentation-audit.md).
+- [Release evidence matrix](evidence.md) and [hardening evidence](hardening.md).
 
 These references describe their own execution boundaries. Loopback listeners,
 in-memory queues, role fixtures, and retained release evidence do not establish
 production networking, broker durability, deployed application behavior, or
-live backend interoperability. The published
-[compatibility set](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/compatibility-sets.md)
-is a frozen multi-package baseline, not a claim about every current main head.
+live backend interoperability.
 
 ## Contribute and release
 

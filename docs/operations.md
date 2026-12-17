@@ -33,4 +33,4 @@ For incidents, capture:
 - failed component/check names without secret values;
 - shutdown deadline and orchestrator grace period;
 - race, goroutine, connection, and request profiles where policy permits;
-- the exact `make check` or focused reproduction command.
+- the exact `scripts/check.sh` or focused reproduction command.

@@ -1,6 +1,6 @@
 # Durability reference service
 
-This maintained non-production module exercises Golib's PostgreSQL and Valkey
+This maintained non-production module exercises the go-* PostgreSQL and Valkey
 durability stack through public APIs. It is assurance infrastructure, not a
 deployable product or an application dependency.
 

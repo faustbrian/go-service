@@ -1,7 +1,7 @@
 # Service composition recipes
 
 This non-production module contains executable recipes that compose released
-Golib packages exclusively through their public APIs. It is a clean consumer:
+go-* packages exclusively through their public APIs. It is a clean consumer:
 its module file pins published versions and contains no workspace or `replace`
 directive.
 

@@ -89,9 +89,10 @@ compatibility option and are absent by default.
 
 ## API baseline
 
-`api/v3-baseline.txt` records the exported v3 surface, including the cohesive
-API, low-level root lifecycle, retained subpackages and `servicetest`. The API
-gate compares later v3 releases against it; regenerate it only for a new major.
+The API gate, `scripts/check.sh api`, compares each pull request's exported v3
+surface, including the cohesive API, low-level root lifecycle, retained
+subpackages and `servicetest`, against its base and fails on incompatible
+changes; a planned new major declares the break in the pull request title.
 
 ## Go and dependency compatibility
 

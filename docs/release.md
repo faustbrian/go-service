@@ -8,8 +8,8 @@ move completed entries from `[Unreleased]` into a dated semantic-version
 section.
 
 Release the root module from a clean `main` matching `origin/main`, with the
-intended version in `modules.json` and a dated changelog section. Require green
-relevant exact-source CI and the existing `release_dry_run` rehearsal before
+intended version in the changelog's dated section. Require green relevant
+exact-source CI before
 creating an annotated SSH-signed semantic-version tag with the configured
 maintainer key. Verify the tag against the trusted maintainer public key, push
 it normally, and publish a stable GitHub release from that tag.
@@ -28,8 +28,8 @@ release boundary complete. Publication is not application deployment.
 
 The sole owned CI workflow runs on pull requests, pushes to `main`, a schedule,
 and manual dispatch; it does not run on GitHub release publication or create
-tags, releases, archives, or provenance. The Makefile delegates verification to
-`golib`; it does not provide release-tag helpers.
+tags, releases, archives, or provenance. The repository provides no
+release-tag helpers.
 
 The eight nested composition modules are non-releasable fixtures and are not
 separately tagged. Necessary future major releases remain on `main`, retaining
