@@ -1,9 +1,9 @@
 # External dependency reference service
 
-This non-production module proves that Golib's public outbound-integration APIs
-compose without a private framework layer. It covers bounded HTTP calls,
-standalone resilience controls, signed webhook delivery, filesystem storage,
-and authenticated secret envelopes.
+This non-production module proves that the go-* libraries' public
+outbound-integration APIs compose without a private framework layer. It covers
+bounded HTTP calls, standalone resilience controls, signed webhook delivery,
+filesystem storage, and authenticated secret envelopes.
 
 The HTTP client uses the independently released `/v2` module. Existing bounded
 request, response-body, and client cleanup contracts remain exercised by this

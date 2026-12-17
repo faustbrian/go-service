@@ -11,7 +11,7 @@
 
 **Applies to:** the root `github.com/faustbrian/go-service/v3` contract,
 including `healthhttp`, `serverhttp`, `integration`, and `servicetest`.
-The eight non-releasable modules in `modules.json` exercise maintained
+The eight non-releasable nested modules exercise maintained
 benchmark, compatibility, adoption, and reference compositions; they are not
 independently supported production releases. Their explicit released dependency
 cohorts remain separate: for example, reference HTTP consumes Service v1.1.0

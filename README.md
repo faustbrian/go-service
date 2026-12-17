@@ -27,11 +27,7 @@ to migrate from v2. The nested integration, compatibility, and benchmark
 modules are non-releasable engineering fixtures, not additional application
 dependencies.
 
-For a multi-package baseline, use the version roster in the published
-[compatibility set](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/compatibility-sets.md),
-not a mixture of latest releases. That frozen set uses `service` v1.1.0 and
-does not certify later releases or application deployments. See
-[compatibility](docs/compatibility.md) and [migration](docs/migration.md).
+See [compatibility](docs/compatibility.md) and [migration](docs/migration.md).
 
 ## Design
 
@@ -194,26 +190,18 @@ new major release and explicit migration guidance.
 
 ## Development
 
-Use the toolchain in [`.go-version`](.go-version) and the checksum-pinned
-public verifier declared in [`.golib.yaml`](.golib.yaml); public minima remain
-Go 1.27.0.
-`make check` and `make ci` select bounded checks, including existing lifecycle
-race assertions. `make check-full` selects original full campaigns. All nine
-modules remain separate; all-module durability checks retain PostgreSQL/Valkey
-and integration tags. See [contributing](CONTRIBUTING.md#verification) for
-standalone tests, seeds versus active fuzz smoke, optional focused mutation,
-tooling installation and explicit composition/release gates.
+Use the toolchain in [`.go-version`](.go-version); public minima remain
+Go 1.27.0. `scripts/check.sh` runs the same checks as CI for all nine modules,
+which remain separate; the durability checks need PostgreSQL and Valkey and the
+`integration` tag, which CI provides. See [contributing](CONTRIBUTING.md#verification)
+for standalone tests, seeds versus active fuzz smoke and explicit composition
+gates.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-## Ecosystem
+## Documentation
 
-For current adoption routes, see the
-[Golib portal on main](https://github.com/faustbrian/go-library-tools/blob/main/docs/ecosystem/README.md).
-The published [ecosystem snapshot](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md)
-and [Service edge design language](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/design-language.md#package-families-and-selection)
-are versioned compatibility guidance. This repository's package-specific
-contracts and operational guidance are indexed in the
-[documentation map](docs/index.md).
+This repository's package-specific contracts and operational guidance are
+indexed in the [documentation map](docs/index.md).

@@ -3,9 +3,8 @@
 ## Before Editing
 
 1. Read [`AGENTS.md`](AGENTS.md) and the affected module's current docs.
-2. Run `make inventory` and the narrow baseline gate for the module.
-3. Identify affected owned dependencies and reverse dependants in
-   `modules.json`.
+2. Run the narrow tests for the module.
+3. Inspect direct consumers when changing a public or composition contract.
 4. Preserve unrelated work and release-bound source attribution.
 
 ## Changes
@@ -51,40 +50,26 @@ a disposable cache per bounded session:
 ```
 
 Deterministic tests execute fuzz seeds/corpus, not active fuzzing, and omit
-intentional nested modules. Install the public binary archive at the version
-declared in `.golib.yaml` for your platform from
-[go-library-tools releases](https://github.com/faustbrian/go-library-tools/releases),
-checking `checksums.txt` against `.golib.yaml` and the archive against that
-checksum set. Put the extracted `golib` binary on `PATH`, or select it through
-`GOLIB`; do not build Tools from source. CI uses this public release while
-checking out its immutable reusable workflow source.
+intentional nested modules.
 
-Run adjacent commands in one disposable-cache session as shown above:
+`scripts/check.sh` runs the same checks as CI: `go vet`, `go test` (with
+`-race` for the root, `compatibility` and `integration/adoption` modules),
+the glippy lint configured in `.glippy.toml`, govulncheck and gosec, for all
+nine modules. Vet and tests use the `integration` and `benchmark_disabled`
+tags, which only `integration/reference-durability` and `benchmarks/platform`
+use. Tool versions are pinned in `tools/go.mod`, so the Go toolchain is the
+only prerequisite. Run one step with `scripts/check.sh test` (or `vet`,
+`lint`, `vuln`, `gosec`). `API_BASE=<commit> scripts/check.sh api` fails on
+incompatible changes to the root module's API since that commit; CI runs it
+against the pull request's base.
 
-```bash
-make inventory
-make check
-make ci
-make specification-check
-golib check --local --module compatibility
-golib mutation --module . --package .
-```
-
-`make check` and `make ci` select the bounded contract. The root lifecycle
-race runs once with a two-minute timeout: concurrent callers run one cleanup
-while canceled waiters can leave; shutdown cancels and joins startup before
-returning stopped; later components cannot start, and a transferred component
-is rolled back. These component assertions do not certify every composed
-reference service or live durability semantics. Base-free checks run seeds/
-corpus; changed-source CI selects causal active fuzz smoke. Optional mutation
-selects one production package, one worker and a twenty-minute deadline.
-Offline specification checking is ordinary.
-
-All nine modules retain separate public/dependency boundaries. Native scoped
-checks run inside the selected module with `GOWORK=off`. All-module checks
-retain the `integration/reference-durability` PostgreSQL/Valkey services and
-`integration` tag; they are not Docker- or database-free. Select its affected
-live integration boundary when durability behavior changes.
+All nine modules retain separate public/dependency boundaries. The
+`integration/reference-durability` tests need PostgreSQL in `DATABASE_URL` and
+Valkey in `VALKEY_ADDRESS`; CI provides both as service containers. CI also
+runs `scripts/check-api-docs.go`, builds the examples, runs the candidate
+consumer fixture in `scripts/testdata/clean-consumer` and a 5s fuzz smoke for
+each fuzz target. These component assertions do not certify every composed
+reference service or live durability semantics.
 
 CI accepts false-by-default `platform_containers`, `constrained_load`,
 `durability_recovery`, `durability_version_matrix`, and `durability_version_skew`
@@ -108,26 +93,16 @@ handoff/drain/acknowledgement, not the separate destructive process-recovery
 campaign or the complete supported-version matrix. Run those only for a named
 recovery or version-compatibility requirement.
 
-Use the complete repository contract for material cross-module risk, release
-rehearsal or an explicit ecosystem milestone:
+The disposable Kubernetes gate, `make -f verification/package.mk kubernetes`,
+remains explicit, not an ordinary prerequisite. Report unavailable or failing
+applicable commands; an unrelated unselected gate is neither a blocker nor a
+pass.
 
-```bash
-make check-full
-make specification-check-online
-make -f verification/package.mk docs
-make -f verification/package.mk candidate-consumer
-make -f verification/package.mk kubernetes
-golib api check
-golib release dry-run --module .
-```
-
-Full checks preserve all three fuzz targets at 5s/20m, the 100ms/20m benchmark,
-API documentation/examples and candidate-composition interoperability operations,
-mutation imports and API baseline. The disposable Kubernetes gate remains
-explicit, not an ordinary prerequisite. Scheduled CI uses the shared bounded
-route, not an automatic full composition campaign. Report unavailable or
-failing applicable commands; bounded checks alone do not establish release
-qualification, and an unrelated unselected gate is neither a blocker nor a pass.
+glippy accepts the existing findings recorded in each module's
+`.glippy-baseline.json`; new findings fail. Fix a finding, or suppress it
+inline with `//glippy:ignore <rule> <reason>`. Secret scanning runs gitleaks
+with `.gitleaks.toml`; reviewed false positives go in `.gitleaksignore` as
+exact finding fingerprints.
 After publication, `make -f verification/package.mk clean-consumer` must resolve
 the released version through the public proxy without replacements. Candidate
 composition before tagging does not satisfy that public-consumer boundary.
@@ -136,14 +111,4 @@ composition before tagging does not satisfy that public-consumer boundary.
 
 Follow [repository structure policy](AGENTS.md#repository-structure). New
 modules require an explicit purpose, ownership boundary, dependency review,
-catalog entries, and assurance proportional to their public contract and
-risks. Run release rehearsal only when preparing that module for publication.
-
-## Source Documentation
-
-Install the checksum-pinned public verifier declared in `.golib.yaml`.
-`make source-docs-check` validates objective Go comment, marker, link and
-generated-producer structure; `make check`, `make check-full` and `make ci`
-require it before their existing checks. Shared CI runs the same strict
-contract and includes its result in Required. This is structural enforcement,
-not a substitute for source-truth review or behavioral verification.
+and assurance proportional to their public contract and risks.

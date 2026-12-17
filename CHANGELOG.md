@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Run CI with this repository's own `scripts/check.sh` and standard tools
+  pinned in `tools/go.mod`: `go vet`, tests (race-enabled where they were
+  before), glippy, govulncheck, gosec, gitleaks and apidiff, with PostgreSQL
+  and Valkey as service containers. The repository no longer depends on
+  go-library-tools; `.golib.yaml`, `modules.json`, `packages.json`, the golib
+  Makefile, the cspell setup, the API baseline and the `.verification`
+  evidence are removed.
+
 ## [3.4.0] - 2026-10-30
 
 ### Added

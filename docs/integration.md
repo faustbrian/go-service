@@ -88,9 +88,7 @@ that cause identity survives, its text is redacted, and no later component
 starts. Its separate `go.mod` keeps all optional dependencies out of the core
 module graph.
 
-The released `go-library-tools` CLI selects `compatibility` as an independent
-module in the sole owned CI workflow, where its attributable gate runs against
-the pinned graph and repository Go 1.27.3 producer (minimum Go 1.27.0).
-Bounded checks do not imply full race/vulnerability composition qualification;
-select `make check-full` for that boundary. There is no separate
-optional-integration workflow or distinct minimum-toolchain lane.
+`scripts/check.sh` checks `compatibility` as an independent module in the
+sole owned CI workflow, against its pinned graph and the repository Go
+toolchain (minimum Go 1.27.0), with race detection and govulncheck. There is
+no separate optional-integration workflow or distinct minimum-toolchain lane.

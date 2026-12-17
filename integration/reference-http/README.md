@@ -1,6 +1,6 @@
 # HTTP reference service
 
-This non-production integration module proves that the recommended Golib HTTP
+This non-production integration module proves that the recommended go-* HTTP
 stack composes through public APIs without a private framework layer. It is an
 executable assurance fixture, not a deployable product or a runtime dependency
 for application services.
