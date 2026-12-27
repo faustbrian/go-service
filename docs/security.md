@@ -69,11 +69,10 @@ filesystem permissions, backups, and application-owned secret distribution.
 
 ## Process and dependencies
 
-`GO-SAFETY-1` rejects production `unsafe`, cgo, and `go:linkname`. The cohesive
-root depends only on owned `cli` and `correlation` modules; optional adapters
-remain isolated. The sole owned CI workflow runs the cataloged module security
-gates and CodeQL. Dependency updates are configured through Dependabot. This
-repository does not currently own a hosted service-tag publication or archive
-provenance workflow.
+`GO-SAFETY-1` prohibits production `unsafe`, cgo, and `go:linkname`. The
+root module's direct dependencies are listed in [go.mod](../go.mod).
+Optional integrations remain isolated. CI runs the repository checks in
+`scripts/check.sh` and CodeQL. This repository does not publish tags or
+archive provenance through hosted workflows.
 
 Report vulnerabilities through the private process in `SECURITY.md`.
