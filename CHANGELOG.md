@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SignalContext` observes a caller-owned signal channel during command
+  startup. The cancellation cause retains the first signal. Its stop
+  function joins the watcher without interrupting a successful command.
+- `servicetest.Run` starts a cooperative role and keeps its completion
+  result for repeated waits. `AwaitProbe` stops retrying when the role
+  exits, the probe fails or the caller's deadline expires.
+
 ### Changed
 
 - Run CI with this repository's own `scripts/check.sh` and standard tools
