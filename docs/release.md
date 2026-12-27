@@ -8,17 +8,18 @@ move completed entries from `[Unreleased]` into a dated semantic-version
 section.
 
 Release the root module from a clean `main` matching `origin/main`, with the
-intended version in the changelog's dated section. Require green relevant
-exact-source CI before
-creating an annotated SSH-signed semantic-version tag with the configured
-maintainer key. Verify the tag against the trusted maintainer public key, push
-it normally, and publish a stable GitHub release from that tag.
+intended version in the dated changelog section. Require relevant CI to pass
+on that exact commit before creating an annotated SSH-signed semantic-version
+tag with the configured maintainer key. Verify it against the trusted
+maintainer public key, push it normally, and publish a stable GitHub release
+from that tag.
 
-The pre-tag interoperability operation runs `candidate-consumer` against the
-current root source and exercises all five public package seams. The native
-rehearsal also retains its own candidate source-proxy check; neither is public
-Go module resolution. Keep `clean-consumer` as a separate mandatory check after
-publication, when the new module version is available.
+Before tagging, run the same source fixture as the CI candidate consumer:
+`GOWORK=off go test -mod=readonly ./scripts/testdata/clean-consumer -count=1 -timeout=2m`.
+It exercises all five public packages in the current root module. It cannot
+establish public Go module resolution. After publication, run
+`make -f verification/package.mk clean-consumer` against the new version
+as a separate mandatory check.
 
 The existing publication pattern is source-only: GitHub provides its source
 archives, and no separately built release assets or artifact provenance are
@@ -31,7 +32,7 @@ and manual dispatch; it does not run on GitHub release publication or create
 tags, releases, archives, or provenance. The repository provides no
 release-tag helpers.
 
-The eight nested composition modules are non-releasable fixtures and are not
-separately tagged. Necessary future major releases remain on `main`, retaining
-Go's required major module/import suffix without version-specific source
-directories or branches.
+The eight nested composition modules are fixtures, not independently
+released libraries. The tools module supplies development dependencies.
+Future major releases stay on `main` and use Go's required major import
+suffix without version-specific source directories or branches.

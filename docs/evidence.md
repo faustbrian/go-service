@@ -138,18 +138,18 @@ behavior being proved.
 | Gate | Authoritative command or artifact |
 | --- | --- |
 | vet, lint, tests, race | `scripts/check.sh` for every module |
-| no production unsafe, cgo, or linkname | root architecture tests |
+| no production unsafe, cgo, or linkname | Review source against the [security policy](security.md#process-and-dependencies). The root architecture tests check imports and initializers, not this prohibition. |
 | fuzz-target smoke | 5s CI fuzz smoke per target in `.github/workflows/ci.yml`; deterministic local tests run seeds/corpus |
 | allocation benchmarks and budgets | `go test -run '^$' -bench . ./...`, allocation budget tests, `docs/performance.md` |
 | equivalent platform process and worker comparison | `benchmarks/platform`, `make capture`, `make analyze`, and `make process`; the self-identifying Darwin report at `.artifacts/performance/platform-process-rebaseline-final-evidence/report.json` passes every reviewed absolute and relative budget; Linux/arm64 input digest `242fe5da14c73949a1429a3798d8ae091773656dd4af70f69a2fac23990200d0` has a passing nine-sample portable and relative report plus five-sample coverage of all seven candidates and three middleware states across persisted matrix and tracing checkpoints |
 | disposable Kubernetes lifecycle | `make -f verification/package.mk kubernetes`, `scripts/check-kubernetes.sh`, `.artifacts/kubernetes/report.json`; explicit system-risk verification, not the routine safe local gate |
 | current local module contract | `scripts/check.sh` |
-| exact production coverage and mutation | current input-fingerprinted records prove 1373/1373 root, 124/124 `healthhttp`, 49/49 `integration`, and 181/181 `serverhttp` statements; mutation killed 765/765 viable mutants with no survivors, uncovered mutants, or timeouts |
+| historical production coverage and mutation | Before the tooling change, the recorded results were 1373/1373 root, 124/124 `healthhttp`, 49/49 `integration`, and 181/181 `serverhttp` statements; mutation killed 765/765 viable mutants with no survivors, uncovered mutants, or timeouts. These figures do not qualify the current source. |
 | advisory analysis boundaries | NilAway retained seven reviewed potential nil-flow findings in the service module, all unreachable through length bounds, intentional nil-safe methods, constrained test setup, input validation, or test fatal guards; SBOM generation retained an isolated-tree main-module-version warning; neither warning class is represented as a clean analyzer result |
 | required docs, API comments, executable examples | `scripts/check-api-docs.go`, example builds and `Example` tests in CI |
 | reachable vulnerabilities and dependency review | govulncheck and gosec in `scripts/check.sh`; CI also runs gitleaks and dependency review |
-| isolated optional integration drift and vulnerabilities | `scripts/check.sh` on the `compatibility` module |
-| current candidate public-API composition | the CI candidate consumer step; the current source fixture exercises root lifecycle, health, integration, HTTP listener ownership, and test-support packages before tagging |
+| isolated optional integration drift and vulnerabilities | `scripts/check.sh` on the `compatibility` module; tests of older import paths do not qualify the v3 source |
+| current candidate public-API composition | `go test -mod=readonly ./scripts/testdata/clean-consumer -count=1 -timeout=2m`; the root fixture exercises root lifecycle, health, integration, HTTP listener ownership, and test-support packages before tagging |
 | external no-workspace consumer resolution after publication | `make -f verification/package.mk clean-consumer`; a temporary module resolves the released root, health, integration, HTTP server, and test-support packages through the public proxy with `GOWORK=off` and no `replace` directive |
 | repository Go toolchain and hosted runner | root `.go-version`, module `go.mod`, and `.github/workflows/ci.yml` |
 | no-tag delivery boundary | `docs/platform/decisions.md`, `docs/release.md` |
