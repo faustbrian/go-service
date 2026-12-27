@@ -34,7 +34,7 @@ Low-level construction and state: `Config`, `Component`, `New`, `Service`,
 `StateStopping`, `StateStopped`, and `MaxRuntimeIdentityBytes` constants.
 
 Operations: `Start`, `Ready`, `Drain`, `Go`, `Context`, `Shutdown`, `Run`,
-`RunWithSignals`, `Wait`, and `WaitWithSignals`. `Run` starts the service;
+`RunWithSignals`, `SignalContext`, `Wait`, and `WaitWithSignals`. `Run` starts the service;
 `Wait` requires an already-started service and supports tasks registered with
 `Go`. `Config.StartupTimeout` supplies a cooperative component deadline,
 `Config.RollbackTimeout` supplies the partial-start cleanup deadline, and
@@ -116,6 +116,11 @@ Synchronization: zero-safe `Barrier` with `Entered`, `Wait`, and `Release`.
 
 Fixtures: `ComponentConfig`, `NewComponent`, zero-safe `Recorder`, `Record`,
 and `Events`.
+
+For a cooperative foreground callback, `Run` returns a `Process` with
+repeatable `Wait` and `Stop`. `AwaitProbe` waits for an application-defined
+condition while observing termination (`ErrExited`). See
+[deterministic testing](testing.md#foreground-roles).
 
 HTTP: `Probe`, `ProbeResult`, `ErrInvalidConfig`, and `ConfigError`.
 

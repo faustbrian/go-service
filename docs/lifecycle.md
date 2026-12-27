@@ -163,6 +163,17 @@ must contain at most `MaxRuntimeIdentityBytes` bytes.
 
 ## Signals
 
+For a command that acquires resources before it can build a service,
+pass its own signal channel to `SignalContext` before starting work.
+A signal cancels that context with a `*SignalError`; inspect its
+`Signal` field rather than parsing a message. The caller still owns
+the channel and any signal registration. The watcher consumes at most
+one value. It does not drain work or implement a second-signal policy.
+Call the returned stop function to join it, including on early return.
+Stopping observation does not cancel the context or remove its parent.
+For full lifecycle supervision use the runners below instead; never have
+two watchers compete for the same channel.
+
 Signal handling is opt-in. The signal subscription is owned by the lifecycle
 runner that creates it, is stopped during cleanup, and has a deterministic join
 path. The first configured signal begins drain and shutdown; repeated signals

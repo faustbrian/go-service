@@ -4,7 +4,7 @@
 [Next: Contributor checks](../CONTRIBUTING.md#verification)
 
 `servicetest` provides synchronization primitives for lifecycle tests without
-timing sleeps.
+fixed startup sleeps.
 
 `Barrier` has explicit entered and release edges, supports any number of
 concurrent waiters, propagates context cancellation causes, and has a safe zero
@@ -59,3 +59,21 @@ go runtime.Start(ctx)
 // Assert the service is starting, then choose the next transition.
 start.Release()
 ```
+
+## Foreground roles
+
+Use `Run` for one context-aware callback. Its `Process` owns the run, not
+your listener or pool. Calling `Stop` requests cancellation and waits for
+the callback's result. A timeout is not proof of retirement: retain the
+dependencies and use `Wait` again with a fresh budget. Start cleanup with
+a separate bound even when the readiness deadline has already expired.
+
+`AwaitProbe` observes a running callback. Pass a context with a deadline,
+a positive retry interval, and a synchronous check that respects the
+supplied context. Return false and no error for a transient state, true
+for an exact match, or an error for a terminal failure. A successful
+probe establishes one observation, not ongoing readiness. Exit before
+the match yields `ErrExited` and preserves the callback's error. It
+does not consume the result. Probe code owns response bodies and decides
+which status, body and dependency state are acceptable for each role.
+Neither helper can force an uncooperative callback to return.

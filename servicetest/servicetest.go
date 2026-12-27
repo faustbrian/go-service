@@ -1,8 +1,8 @@
-// Package servicetest provides deterministic lifecycle and HTTP probe test
-// utilities without timing sleeps. Start with Barrier, Recorder, NewComponent
-// or Probe; the package owns only its synchronization/capture state, not a test
-// process or handler lifecycle. Probe invokes caller code synchronously and
-// does not add a timeout or panic containment.
+// Package servicetest provides lifecycle and HTTP probe test helpers without
+// fixed startup sleeps. Barrier and Recorder coordinate events. Run owns one
+// cooperative callback, not its listener or dependencies. AwaitProbe polls a
+// caller-defined condition. Probe invokes a handler synchronously without
+// imposing a timeout or containing panics.
 package servicetest
 
 import (
