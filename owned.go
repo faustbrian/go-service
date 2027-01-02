@@ -16,8 +16,8 @@ var (
 	// ErrResourceAlreadyStarted identifies a Start while Open is running or the
 	// resource is already open.
 	ErrResourceAlreadyStarted = errors.New("owned resource already started")
-	// ErrResourceClosed identifies an Owned resource whose Stop has begun. It is
-	// terminal: an Owned value is not restartable.
+	// ErrResourceClosed identifies an Owned resource withdrawn by Drain or
+	// Stop. It is terminal: an Owned value is not restartable.
 	ErrResourceClosed = errors.New("owned resource closed")
 	// ErrResourceNil identifies an Open callback that returned a nil resource
 	// without an error.
@@ -56,15 +56,16 @@ const (
 	ownedNew ownedState = iota
 	ownedOpening
 	ownedOpen
+	ownedDraining
 	ownedClosed
 )
 
-// Owned holds one resource for one ordered lifecycle: new, opening, open and
-// closed. Its mutex is the single synchronization owner of the state and
+// Owned holds one resource for one ordered lifecycle: new, opening, open,
+// optionally draining, and closed. Its mutex is the single owner of state and
 // resource; Open and Close always run outside it. Construct it with NewOwned
 // and do not copy it after use.
 //
-// Owned is terminal: once Stop begins it never opens again, so a restart
+// Owned is terminal: once withdrawn it never opens again, so a restart
 // needs a new Owned. Current returns a borrowed snapshot, not a lease: a
 // reader can still hold the resource while Stop closes it. Plan tasks are
 // joined before component stopping, so they can use snapshots safely; business
@@ -82,9 +83,10 @@ type Owned[R any] struct {
 	cancelOpen context.CancelCauseFunc
 	stopDone   chan struct{}
 	stopErr    error
-	// Admission increments users under mu before Stop can withdraw the
-	// resource. No Add is possible once Stop unlocks to wait.
-	users sync.WaitGroup
+	// Drain and Stop share one join. Only the last Use after withdrawal
+	// closes drained, and no new call can enter once the wait begins.
+	users   int
+	drained chan struct{}
 }
 
 // NewOwned validates config and returns an inert Owned. Errors are
@@ -122,8 +124,8 @@ func NewOwned[R any](config OwnedConfig[R]) (*Owned[R], error) {
 // Config.Components. Every call returns callbacks for the same Owned state.
 //
 // Start rejects a nil context with ConfigError, returns ErrResourceAlreadyStarted
-// while opening or open and ErrResourceClosed after Stop. A failed Open leaves
-// the resource not started and may be retried. When Open succeeds after its
+// while opening or open and ErrResourceClosed after withdrawal. A failed Open
+// leaves the resource not started and may be retried. When Open succeeds after its
 // context ended or after a concurrent Stop, Start closes the unpublished
 // resource itself and returns the cancellation cause or ErrResourceClosed,
 // joined with any close failure.
@@ -140,7 +142,8 @@ func (owned *Owned[R]) Component() Component {
 }
 
 // Current returns the open resource. It returns ErrResourceNotStarted before a
-// successful Start and ErrResourceClosed once Stop has begun, with the zero R.
+// successful Start and ErrResourceClosed after withdrawal by Drain or Stop,
+// with the zero R.
 // Applications can wrap these sentinels and still match them with errors.Is.
 func (owned *Owned[R]) Current() (R, error) {
 	owned.mu.RLock()
@@ -155,8 +158,8 @@ func (owned *Owned[R]) Current() (R, error) {
 // cancellation during fn is cooperative. Panics propagate after release.
 //
 // Concurrent calls may overlap. The resource must support that use and must
-// not escape the callback. Do not wait for Stop from within fn: Stop waits
-// for admitted calls. Only Stop reports the close result.
+// not escape the callback. Do not wait for Drain or Stop from within fn: both
+// wait for admitted calls. Only Stop reports the close result.
 func (owned *Owned[R]) Use(ctx context.Context, fn func(context.Context, R) error) error {
 	if ctx == nil {
 		return &ConfigError{Field: "ctx", Reason: "must not be nil"}
@@ -173,11 +176,62 @@ func (owned *Owned[R]) Use(ctx context.Context, fn func(context.Context, R) erro
 		owned.mu.Unlock()
 		return err
 	}
-	owned.users.Add(1)
+	owned.users++
 	owned.mu.Unlock()
 
-	defer owned.users.Done()
+	defer owned.release()
 	return fn(ctx, resource)
+}
+
+func (owned *Owned[R]) release() {
+	owned.mu.Lock()
+	defer owned.mu.Unlock()
+
+	owned.users--
+	if owned.users == 0 && owned.drained != nil {
+		close(owned.drained)
+	}
+}
+
+// Drain withdraws an open resource from Current and Use and waits for admitted
+// Use calls to finish, not for Close. It does not track earlier Current snapshots.
+// Even an ended context withdraws the resource. If calls remain, cancellation
+// ends only this wait with context.Cause(ctx); Drain can be retried. Call the
+// component's Stop to close the resource even if Drain timed out. A concurrent
+// Stop still joins all calls before closing and retains its own result.
+//
+// Before a successful Start, including during Open, Drain returns
+// ErrResourceNotStarted without changing the lifecycle. After Stop begins,
+// Drain still waits only for Use calls. A nil context returns ErrInvalidConfig.
+func (owned *Owned[R]) Drain(ctx context.Context) error {
+	if ctx == nil {
+		return &ConfigError{Field: "ctx", Reason: "must not be nil"}
+	}
+	owned.mu.Lock()
+	switch owned.state {
+	case ownedNew, ownedOpening:
+		owned.mu.Unlock()
+		return ErrResourceNotStarted
+	case ownedOpen:
+		owned.state = ownedDraining
+	case ownedDraining, ownedClosed:
+		// Admission has already ended. Join the same calls, not Close.
+	}
+	drained := owned.drainLocked()
+	owned.mu.Unlock()
+
+	return waitOwned(ctx, drained)
+}
+
+// The caller has stopped admission under mu. An idle resource needs no waiter.
+func (owned *Owned[R]) drainLocked() <-chan struct{} {
+	if owned.users == 0 {
+		return nil
+	}
+	if owned.drained == nil {
+		owned.drained = make(chan struct{})
+	}
+	return owned.drained
 }
 
 func (owned *Owned[R]) currentLocked() (R, error) {
@@ -185,7 +239,7 @@ func (owned *Owned[R]) currentLocked() (R, error) {
 		return owned.resource, nil
 	}
 	var zero R
-	if owned.state == ownedClosed {
+	if owned.state == ownedDraining || owned.state == ownedClosed {
 		return zero, ErrResourceClosed
 	}
 	return zero, ErrResourceNotStarted
@@ -203,15 +257,16 @@ func (owned *Owned[R]) start(ctx context.Context) error {
 	defer cancelOpen(nil)
 	owned.mu.Lock()
 	switch owned.state {
+	case ownedNew:
+		owned.state = ownedOpening
+		owned.cancelOpen = cancelOpen
 	case ownedOpening, ownedOpen:
 		owned.mu.Unlock()
 		return ErrResourceAlreadyStarted
-	case ownedClosed:
+	case ownedDraining, ownedClosed:
 		owned.mu.Unlock()
 		return ErrResourceClosed
 	}
-	owned.state = ownedOpening
-	owned.cancelOpen = cancelOpen
 	owned.mu.Unlock()
 
 	resource, err := owned.invokeOpen(openContext)
@@ -288,6 +343,8 @@ func (owned *Owned[R]) stop(ctx context.Context) error {
 		done := owned.stopDone
 		owned.mu.Unlock()
 		return owned.waitStop(ctx, done)
+	case ownedOpen, ownedDraining:
+		// The first Stop owns cleanup even when Drain already withdrew access.
 	}
 	resource := owned.resource
 	var zero R
@@ -295,11 +352,14 @@ func (owned *Owned[R]) stop(ctx context.Context) error {
 	owned.state = ownedClosed
 	owned.stopDone = make(chan struct{})
 	done := owned.stopDone
+	drained := owned.drainLocked()
 	owned.mu.Unlock()
 
 	// Stop owns cleanup, not its waiters. Returning before the join would
 	// let the service stop earlier dependencies beneath active calls.
-	owned.users.Wait()
+	if drained != nil {
+		<-drained
+	}
 	err := owned.closeWith(ctx, resource)
 
 	owned.mu.Lock()
@@ -310,9 +370,21 @@ func (owned *Owned[R]) stop(ctx context.Context) error {
 	return err
 }
 
-// waitStop prefers a completed close so an ended waiter context still reports
-// the retained result rather than a random choice between ready cases.
 func (owned *Owned[R]) waitStop(ctx context.Context, done <-chan struct{}) error {
+	if err := waitOwned(ctx, done); err != nil {
+		return err
+	}
+	owned.mu.RLock()
+	defer owned.mu.RUnlock()
+
+	return owned.stopErr
+}
+
+// Prefer completed work to a canceled wait, including when there was no work.
+func waitOwned(ctx context.Context, done <-chan struct{}) error {
+	if done == nil {
+		return nil
+	}
 	select {
 	case <-done:
 	default:
@@ -322,10 +394,7 @@ func (owned *Owned[R]) waitStop(ctx context.Context, done <-chan struct{}) error
 			return context.Cause(ctx)
 		}
 	}
-	owned.mu.RLock()
-	defer owned.mu.RUnlock()
-
-	return owned.stopErr
+	return nil
 }
 
 func (owned *Owned[R]) invokeOpen(ctx context.Context) (resource R, err error) {

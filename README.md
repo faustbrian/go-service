@@ -159,7 +159,10 @@ generation to open while the old one drains. It never moves calls
 between generations.
 Use `owner.Use(ctx, fn)` when a call needs the resource to stay open until
 it returns. Unlike `Current`, this keeps shutdown from closing the resource
-during the call. See [owned resources](docs/lifecycle.md#owned-resources).
+during the call. To stop admitting calls and wait on a separate budget
+before cleanup, call `owner.Drain(ctx)`. A canceled wait can be retried;
+the component still needs `Stop` to close the resource.
+See [owned resources](docs/lifecycle.md#owned-resources).
 
 `HTTP.JoinHandlers` opts the business listener into handler completion ownership.
 Readiness withdrawal rejects new handler admission; the existing HTTP task stays

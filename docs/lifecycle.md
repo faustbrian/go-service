@@ -120,7 +120,7 @@ lifecycle:
 - `Start` calls `Open` outside the internal lock. A failed or panicking `Open`
   leaves the resource not started and retryable; a nil resource returns
   `ErrResourceNil`. `Start` returns `ErrResourceAlreadyStarted` while opening or
-  open and `ErrResourceClosed` after `Stop`.
+  open and `ErrResourceClosed` after withdrawal by `Drain` or `Stop`.
 - If `Open` succeeds after `Start`'s context ended, or after a concurrent
   `Stop`, `Start` closes the unpublished resource with a context detached from
   that cancellation and bounded by `CloseTimeout`, and returns the cause or
@@ -131,19 +131,26 @@ lifecycle:
   later calls wait, within their own contexts, for that close and return its
   retained result. `Stop` before `Start` prevents a later `Start`.
 - `Current` returns the resource, `ErrResourceNotStarted` before a successful
-  `Start`, or `ErrResourceClosed` once `Stop` begins. That state is the
-  readiness surface: treat both errors as not ready. It is a snapshot, not a
+  `Start`, or `ErrResourceClosed` after withdrawal by `Drain` or `Stop`. Treat
+  both errors as not ready. The resource is a snapshot, not a
   lease. Supervised tasks are joined before component stopping and can use it
   safely; business HTTP handlers are joined only with
   [`HTTP.JoinHandlers`](../README.md#five-minute-service).
 - Use `owner.Use(ctx, fn)` instead of `Current` when a call can outlive
   task joining. The callback receives the original context and the resource.
   Calls can run concurrently. Do not retain the resource, spawn work that
-  outlives the callback or wait for the same owner's Stop inside it. The
+  outlives the callback or wait for the same owner's Drain or Stop inside it. The
   callback must cooperate with cancellation. Its error or panic reaches its
   caller, not the stop waiter.
-- The first component Stop withdraws the resource, joins active calls and
-  runs Close, in that order. This prevents earlier dependencies from closing
+- When admission must end before cleanup, call `owner.Drain(ctx)` on the open
+  owner. This rejects new calls and waits for admitted `Use` calls, not
+  `Current` snapshots or Close. A canceled context still ends admission.
+  If calls remain, the waiter returns the cancellation cause and another
+  waiter can resume the join. Before publication (including during Open),
+  Drain returns `ErrResourceNotStarted` without interfering with Start.
+  Always call Stop for cleanup, even after an interrupted wait.
+- The first component Stop withdraws the resource if necessary, joins active
+  calls and runs Close, in that order. This prevents earlier dependencies from closing
   under unfinished work. The join holds no owner lock. An operation that
   ignores cancellation can delay cleanup indefinitely. CloseTimeout bounds
   Close, not the join; Close receives the original stop context and can
@@ -167,8 +174,8 @@ lifecycle:
   acquisition is discarded by its own owner. Dependencies must outlive
   **all** generations, including ones no longer selected. Prefer
   `NewOwnedSeries` when callbacks share state or depend on an ordered drain.
-- `Owned` is terminal. It never reopens after `Stop`; a restart needs a new
-  `Owned`.
+- `Owned` is terminal. After Drain withdraws an open resource or Stop begins,
+  a restart needs a new `Owned`.
 
 `Close` may be omitted when `R` implements `OwnedCloser`. Panics in `Open` or
 `Close` become `PanicError`. Applications that expose their own sentinel can
