@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-No unreleased changes.
+### Added
+
+- `Owned.Drain` withdraws a resource and lets callers retry the wait for
+  active uses without closing it. Component Stop still owns cleanup.
 
 ## [3.8.0] - 2027-01-02
 

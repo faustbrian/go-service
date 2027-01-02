@@ -182,6 +182,10 @@ func TestOwnedRejectsNilContexts(t *testing.T) {
 	if err := component.Stop(nil); !errors.Is(err, service.ErrInvalidConfig) {
 		t.Errorf("nil stop context = %v", err)
 	}
+	var missing context.Context
+	if err := owned.Drain(missing); !errors.Is(err, service.ErrInvalidConfig) {
+		t.Errorf("nil drain context = %v", err)
+	}
 	if _, err := owned.Current(); !errors.Is(err, service.ErrResourceNotStarted) {
 		t.Errorf("nil contexts changed state: %v", err)
 	}
@@ -274,6 +278,170 @@ func TestOwnedUseDrainsBeforeClose(t *testing.T) {
 			t.Fatalf("retained stop: %v, closes %d", err, resource.closes.Load())
 		}
 	})
+}
+
+func TestOwnedDrainWithdrawsUntilStop(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx := t.Context()
+		resource := &ownedResource{}
+		owned, err := service.NewOwned(service.OwnedConfig[*ownedResource]{
+			Name: "publisher", Open: func(context.Context) (*ownedResource, error) { return resource, nil },
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		component := owned.Component()
+		if err := component.Start(ctx); err != nil {
+			t.Fatal(err)
+		}
+		first, second := make(chan struct{}), make(chan struct{})
+		entered := make(chan struct{}, 2)
+		results := make(chan error, 2)
+		for _, release := range []chan struct{}{first, second} {
+			go func() {
+				results <- owned.Use(ctx, func(context.Context, *ownedResource) error {
+					entered <- struct{}{}
+					<-release
+					return nil
+				})
+			}()
+		}
+		<-entered
+		<-entered
+		wait, cancel := context.WithCancelCause(ctx)
+		cause := errors.New("publication deadline")
+		cancel(cause)
+		if err := owned.Drain(wait); !errors.Is(err, cause) {
+			t.Fatalf("abandoned drain: %v", err)
+		}
+		if _, err := owned.Current(); !errors.Is(err, service.ErrResourceClosed) {
+			t.Fatalf("published after withdrawal: %v", err)
+		}
+		if err := owned.Use(ctx, func(context.Context, *ownedResource) error {
+			t.Error("admitted a new publication")
+			return nil
+		}); !errors.Is(err, service.ErrResourceClosed) {
+			t.Fatalf("use after withdrawal: %v", err)
+		}
+		if err := component.Start(ctx); !errors.Is(err, service.ErrResourceClosed) {
+			t.Fatalf("start after withdrawal: %v", err)
+		}
+		drained := make(chan error, 1)
+		go func() { drained <- owned.Drain(ctx) }()
+		close(first)
+		if err := <-results; err != nil {
+			t.Fatal(err)
+		}
+		synctest.Wait()
+		select {
+		case err := <-drained:
+			t.Fatalf("drain returned with one publication active: %v", err)
+		default:
+		}
+		close(second)
+		if err := <-results; err != nil {
+			t.Fatal(err)
+		}
+		if err := <-drained; err != nil || resource.closes.Load() != 0 {
+			t.Fatalf("retry: %v, closes %d", err, resource.closes.Load())
+		}
+		if err := owned.Drain(wait); err != nil {
+			t.Fatalf("already drained: %v", err)
+		}
+		if err := component.Stop(ctx); err != nil || resource.closes.Load() != 1 {
+			t.Fatalf("stop: %v, closes %d", err, resource.closes.Load())
+		}
+	})
+}
+
+func TestOwnedDrainJoinsOnlyUsesDuringStop(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx := t.Context()
+		closing, finish := make(chan struct{}), make(chan struct{})
+		closeErr := errors.New("shutdown failed")
+		resource := &ownedResource{close: func(context.Context) error {
+			close(closing)
+			<-finish
+			return closeErr
+		}}
+		owned, err := service.NewOwned(service.OwnedConfig[*ownedResource]{
+			Name: "publisher", Open: func(context.Context) (*ownedResource, error) { return resource, nil },
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		component := owned.Component()
+		if err := component.Start(ctx); err != nil {
+			t.Fatal(err)
+		}
+		entered, release := make(chan struct{}), make(chan struct{})
+		used := make(chan error, 1)
+		go func() {
+			used <- owned.Use(ctx, func(context.Context, *ownedResource) error {
+				close(entered)
+				<-release
+				return nil
+			})
+		}()
+		<-entered
+		drained, stopped := make(chan error, 1), make(chan error, 1)
+		go func() { drained <- owned.Drain(ctx) }()
+		synctest.Wait()
+		stopCtx, cancel := context.WithCancel(ctx)
+		cancel()
+		go func() { stopped <- component.Stop(stopCtx) }()
+		synctest.Wait()
+		if err := owned.Drain(stopCtx); !errors.Is(err, context.Canceled) || resource.closes.Load() != 0 {
+			t.Fatalf("active call: %v, closes %d", err, resource.closes.Load())
+		}
+		close(release)
+		if err := <-used; err != nil {
+			t.Fatal(err)
+		}
+		<-closing
+		if err := <-drained; err != nil {
+			t.Fatalf("drain waited for close: %v", err)
+		}
+		close(finish)
+		if err := <-stopped; !errors.Is(err, closeErr) {
+			t.Fatalf("first stop: %v", err)
+		}
+		if err := component.Stop(ctx); !errors.Is(err, closeErr) || resource.closes.Load() != 1 {
+			t.Fatalf("retained stop: %v, closes %d", err, resource.closes.Load())
+		}
+		if err := owned.Drain(ctx); err != nil {
+			t.Fatalf("drain after stop: %v", err)
+		}
+	})
+}
+
+func TestOwnedDrainBeforePublication(t *testing.T) {
+	ctx := t.Context()
+	var owned *service.Owned[*ownedResource]
+	var err error
+	owned, err = service.NewOwned(service.OwnedConfig[*ownedResource]{
+		Name: "publisher", Open: func(ctx context.Context) (*ownedResource, error) {
+			if err := owned.Drain(ctx); !errors.Is(err, service.ErrResourceNotStarted) {
+				t.Fatalf("drain while opening: %v", err)
+			}
+			return &ownedResource{}, nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := owned.Drain(ctx); !errors.Is(err, service.ErrResourceNotStarted) {
+		t.Fatalf("drain before start: %v", err)
+	}
+	if err := owned.Component().Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := owned.Drain(ctx); err != nil {
+		t.Fatalf("idle drain: %v", err)
+	}
+	if err := owned.Component().Stop(ctx); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestOwnedUseReleasesAfterPanic(t *testing.T) {
