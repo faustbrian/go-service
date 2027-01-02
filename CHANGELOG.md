@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+No unreleased changes.
+
+## [3.6.0] - 2027-01-02
+
 ### Added
 
 - `Owned.Use` keeps a resource open through a synchronous operation.
@@ -553,7 +557,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Record the green hosted complete gate, security scan, and six-platform
   compatibility matrix on the final pre-release implementation.
 
-[Unreleased]: https://github.com/faustbrian/go-service/compare/v3.5.0...HEAD
+[Unreleased]: https://github.com/faustbrian/go-service/compare/v3.6.0...HEAD
+[3.6.0]: https://github.com/faustbrian/go-service/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/faustbrian/go-service/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/faustbrian/go-service/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/faustbrian/go-service/compare/v3.2.0...v3.3.0
