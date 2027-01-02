@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `NewReplaceableSeries` lets components with independent clients open
+  a replacement while the previous client is still retiring.
+
 - `NewOwnedSeries` selects fresh resource generations for components
   that support restart. Calls already using a resource drain before
   its replacement can open. An overlapping Stop can leave on its own

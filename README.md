@@ -154,6 +154,9 @@ whose `Open` finishes after cancellation or a concurrent `Stop` is closed rather
 than leaked. Applications can wrap these sentinels in their own errors.
 For repeated acquisition after shutdown, `NewOwnedSeries` gives each
 generation its own owner and waits for retirement before reopening.
+For independent resources only, `NewReplaceableSeries` allows a new
+generation to open while the old one drains. It never moves calls
+between generations.
 Use `owner.Use(ctx, fn)` when a call needs the resource to stay open until
 it returns. Unlike `Current`, this keeps shutdown from closing the resource
 during the call. See [owned resources](docs/lifecycle.md#owned-resources).
