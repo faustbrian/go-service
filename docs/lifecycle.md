@@ -136,6 +136,20 @@ lifecycle:
   lease. Supervised tasks are joined before component stopping and can use it
   safely; business HTTP handlers are joined only with
   [`HTTP.JoinHandlers`](../README.md#five-minute-service).
+- Use `owner.Use(ctx, fn)` instead of `Current` when a call can outlive
+  task joining. The callback receives the original context and the resource.
+  Calls can run concurrently. Do not retain the resource, spawn work that
+  outlives the callback or wait for the same owner's Stop inside it. The
+  callback must cooperate with cancellation. Its error or panic reaches its
+  caller, not the stop waiter.
+- The first component Stop withdraws the resource, joins active calls and
+  runs Close, in that order. This prevents earlier dependencies from closing
+  under unfinished work. The join holds no owner lock. An operation that
+  ignores cancellation can delay cleanup indefinitely. CloseTimeout bounds
+  Close, not the join; Close receives the original stop context and can
+  observe an expired deadline. A canceled Service.Shutdown waiter or a later
+  component Stop can return early without abandoning the underlying cleanup.
+  A subsequent Shutdown can still observe the retained result.
 - `Owned` is terminal. It never reopens after `Stop`; a restart needs a new
   `Owned`.
 

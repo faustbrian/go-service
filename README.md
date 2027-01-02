@@ -152,6 +152,9 @@ it during `Start`, `Stop` closes it once under `OwnedConfig.CloseTimeout`, and
 `Current` returns it or `ErrResourceNotStarted`/`ErrResourceClosed`. A resource
 whose `Open` finishes after cancellation or a concurrent `Stop` is closed rather
 than leaked. Applications can wrap these sentinels in their own errors.
+Use `owner.Use(ctx, fn)` when a call needs the resource to stay open until
+it returns. Unlike `Current`, this keeps shutdown from closing the resource
+during the call. See [owned resources](docs/lifecycle.md#owned-resources).
 
 `HTTP.JoinHandlers` opts the business listener into handler completion ownership.
 Readiness withdrawal rejects new handler admission; the existing HTTP task stays

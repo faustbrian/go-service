@@ -68,7 +68,8 @@ const (
 // needs a new Owned. Current returns a borrowed snapshot, not a lease: a
 // reader can still hold the resource while Stop closes it. Plan tasks are
 // joined before component stopping, so they can use snapshots safely; business
-// HTTP handlers are joined only when HTTP.JoinHandlers is set.
+// HTTP handlers are joined only when HTTP.JoinHandlers is set. Use protects
+// a synchronous call when its lifetime is not otherwise joined.
 type Owned[R any] struct {
 	name    string
 	open    func(context.Context) (R, error)
@@ -81,6 +82,9 @@ type Owned[R any] struct {
 	cancelOpen context.CancelCauseFunc
 	stopDone   chan struct{}
 	stopErr    error
+	// Admission increments users under mu before Stop can withdraw the
+	// resource. No Add is possible once Stop unlocks to wait.
+	users sync.WaitGroup
 }
 
 // NewOwned validates config and returns an inert Owned. Errors are
@@ -125,8 +129,10 @@ func NewOwned[R any](config OwnedConfig[R]) (*Owned[R], error) {
 // joined with any close failure.
 //
 // Stop is idempotent and terminal. The first call closes an open resource with
-// its context bounded by CloseTimeout; Stop before Start only prevents a later
-// Start. Stop during Open cancels Open's context and waits for Start to discard
+// its context bounded by CloseTimeout. It withdraws the resource and joins
+// admitted Use calls before Close, even if the stop context expires during
+// the join. Stop before Start prevents acquisition. Stop during Open cancels
+// its context and waits for Start to discard
 // any resource it acquired. Concurrent and repeated calls wait, within their
 // own contexts, for that one close and return its retained result.
 func (owned *Owned[R]) Component() Component {
@@ -140,16 +146,49 @@ func (owned *Owned[R]) Current() (R, error) {
 	owned.mu.RLock()
 	defer owned.mu.RUnlock()
 
-	switch owned.state {
-	case ownedOpen:
-		return owned.resource, nil
-	case ownedClosed:
-		var zero R
-		return zero, ErrResourceClosed
-	default:
-		var zero R
-		return zero, ErrResourceNotStarted
+	return owned.currentLocked()
+}
+
+// Use calls fn once with the open resource and returns its error unchanged.
+// Admission has the same lifecycle errors as Current. A nil context or
+// callback returns ErrInvalidConfig. An ended context prevents admission;
+// cancellation during fn is cooperative. Panics propagate after release.
+//
+// Concurrent calls may overlap. The resource must support that use and must
+// not escape the callback. Do not wait for Stop from within fn: Stop waits
+// for admitted calls. Only Stop reports the close result.
+func (owned *Owned[R]) Use(ctx context.Context, fn func(context.Context, R) error) error {
+	if ctx == nil {
+		return &ConfigError{Field: "ctx", Reason: "must not be nil"}
 	}
+	if fn == nil {
+		return &ConfigError{Field: "fn", Reason: "must not be nil"}
+	}
+	if err := context.Cause(ctx); err != nil {
+		return err
+	}
+	owned.mu.Lock()
+	resource, err := owned.currentLocked()
+	if err != nil {
+		owned.mu.Unlock()
+		return err
+	}
+	owned.users.Add(1)
+	owned.mu.Unlock()
+
+	defer owned.users.Done()
+	return fn(ctx, resource)
+}
+
+func (owned *Owned[R]) currentLocked() (R, error) {
+	if owned.state == ownedOpen {
+		return owned.resource, nil
+	}
+	var zero R
+	if owned.state == ownedClosed {
+		return zero, ErrResourceClosed
+	}
+	return zero, ErrResourceNotStarted
 }
 
 func (owned *Owned[R]) start(ctx context.Context) error {
@@ -258,6 +297,9 @@ func (owned *Owned[R]) stop(ctx context.Context) error {
 	done := owned.stopDone
 	owned.mu.Unlock()
 
+	// Stop owns cleanup, not its waiters. Returning before the join would
+	// let the service stop earlier dependencies beneath active calls.
+	owned.users.Wait()
 	err := owned.closeWith(ctx, resource)
 
 	owned.mu.Lock()
