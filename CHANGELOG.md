@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-No unreleased changes.
+### Added
+
+- `NewOwnedSeries` selects fresh resource generations for components
+  that support restart. Calls already using a resource drain before
+  its replacement can open. An overlapping Stop can leave on its own
+  deadline without permitting an early replacement.
 
 ## [3.6.0] - 2027-01-02
 

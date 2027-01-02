@@ -59,7 +59,7 @@ platform waits up to the sum of both. See [Lifecycle](lifecycle.md#component-sto
 `Config.StartupTimeout` and `Config.RollbackTimeout`; zero keeps 30 seconds and
 negative values are rejected before resource ownership.
 
-Owned resources: `NewOwned`, `Owned`, `OwnedConfig`, `OwnedCloser`, and the
+Owned resources: `NewOwned`, `Owned`, `NewOwnedSeries`, `OwnedSeries`, `OwnedConfig`, `OwnedCloser`, and the
 `ErrResourceNotStarted`, `ErrResourceAlreadyStarted`, `ErrResourceClosed` and
 `ErrResourceNil` sentinels. See [Lifecycle](lifecycle.md#owned-resources).
 
