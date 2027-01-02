@@ -7,12 +7,13 @@ import (
 
 // OwnedSeries owns successive generations of one resource. It admits calls
 // through the selected Owned and never transfers a call to a later generation.
-// Use NewOwnedSeries to construct it. Do not copy it after first use.
+// Construct with NewOwnedSeries or NewReplaceableSeries. Do not copy after first use.
 type OwnedSeries[R any] struct {
 	// The template is validated and never started. It supplies the normal
 	// admission errors when no generation is selected.
-	template *Owned[R]
-	active   atomic.Pointer[Owned[R]]
+	template     *Owned[R]
+	active       atomic.Pointer[Owned[R]]
+	detachOnStop bool
 }
 
 // NewOwnedSeries validates config like NewOwned. Use it for components that
@@ -25,12 +26,26 @@ func NewOwnedSeries[R any](config OwnedConfig[R]) (*OwnedSeries[R], error) {
 	return &OwnedSeries[R]{template: template}, nil
 }
 
-// Component returns callbacks sharing one generation at a time. Start rejects
-// overlapping opens, active resources and retirement with ErrResourceAlreadyStarted.
-// An idle Stop is harmless. Concurrent stops join the selected generation;
-// cancellation bounds a waiter but cannot publish a replacement during close.
-// After cleanup returns, even on failure, a fresh Start is permitted and the
-// next idle Stop does not replay a previous generation's error.
+// NewReplaceableSeries permits a fresh Start as soon as Stop deselects the
+// previous generation. Use it only when each generation owns independent
+// resources. Open, Use and Close may overlap across generations. Stop still
+// drains the calls it owns, but a later Stop cannot join a detached generation:
+// it stops the replacement if one exists, otherwise it returns nil.
+func NewReplaceableSeries[R any](config OwnedConfig[R]) (*OwnedSeries[R], error) {
+	series, err := NewOwnedSeries(config)
+	if err != nil {
+		return nil, err
+	}
+	series.detachOnStop = true
+	return series, nil
+}
+
+// Component returns callbacks for the selected generation. Start rejects
+// an opening or active generation with ErrResourceAlreadyStarted. An idle
+// Stop is harmless and does not replay a previous generation's error.
+// By default concurrent stops join retirement and Start rejects replacement
+// until cleanup returns, even when a waiter cancels. NewReplaceableSeries
+// instead removes the selection at the beginning of Stop.
 func (series *OwnedSeries[R]) Component() Component {
 	return Component{Name: series.template.name, Start: series.start, Stop: series.stop}
 }
@@ -70,6 +85,13 @@ func (series *OwnedSeries[R]) start(ctx context.Context) error {
 func (series *OwnedSeries[R]) stop(ctx context.Context) error {
 	if ctx == nil {
 		return &ConfigError{Field: "ctx", Reason: "must not be nil"}
+	}
+	if series.detachOnStop {
+		current := series.active.Swap(nil)
+		if current == nil {
+			return nil
+		}
+		return current.stop(ctx)
 	}
 	current := series.active.Load()
 	if current == nil {

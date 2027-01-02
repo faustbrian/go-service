@@ -270,3 +270,104 @@ func TestOwnedSeriesKeepsTheReplacementWhilePreviousWaitersReturn(t *testing.T) 
 		}
 	})
 }
+
+func TestReplaceableSeriesRetiresBlockedOpen(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		entered, resume := make(chan struct{}), make(chan struct{})
+		first, next := &ownedResource{id: 1}, &ownedResource{id: 2}
+		calls := 0
+		series, err := service.NewReplaceableSeries(service.OwnedConfig[*ownedResource]{
+			Name: "transport",
+			Open: func(context.Context) (*ownedResource, error) {
+				calls++
+				if calls == 1 {
+					close(entered)
+					<-resume
+					return first, nil
+				}
+				return next, nil
+			},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		role := series.Component()
+		started := make(chan error, 1)
+		go func() { started <- role.Start(t.Context()) }()
+		<-entered
+		if err := role.Start(t.Context()); !errors.Is(err, service.ErrResourceAlreadyStarted) {
+			t.Fatalf("duplicate open: %v", err)
+		}
+		ctx, cancel := context.WithCancel(t.Context())
+		cancel()
+		if err := role.Stop(ctx); !errors.Is(err, context.Canceled) {
+			t.Fatalf("stop during acquisition: %v", err)
+		}
+		if err := role.Start(t.Context()); err != nil {
+			t.Fatalf("replacement while opening: %v", err)
+		}
+		close(resume)
+		if err := <-started; !errors.Is(err, service.ErrResourceClosed) || first.closes.Load() != 1 {
+			t.Fatalf("late acquisition: %v, closes %d", err, first.closes.Load())
+		}
+		if current, err := series.Current(); err != nil || current != next || next.closes.Load() != 0 {
+			t.Fatalf("successor: %v, %v", current, err)
+		}
+		if err := role.Stop(t.Context()); err != nil || next.closes.Load() != 1 {
+			t.Fatalf("successor cleanup: %v, closes %d", err, next.closes.Load())
+		}
+	})
+}
+
+func TestReplaceableSeriesIsolatesClosingGeneration(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		closing, finish := make(chan struct{}), make(chan struct{})
+		failure := errors.New("retired transport")
+		first := &ownedResource{close: func(context.Context) error {
+			close(closing)
+			<-finish
+			return failure
+		}}
+		next := &ownedResource{id: 2}
+		resources := []*ownedResource{first, next}
+		series, err := service.NewReplaceableSeries(service.OwnedConfig[*ownedResource]{
+			Name: "transport",
+			Open: func(context.Context) (*ownedResource, error) {
+				resource := resources[0]
+				resources = resources[1:]
+				return resource, nil
+			},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		role := series.Component()
+		if err := role.Start(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		stopped := make(chan error, 1)
+		go func() { stopped <- role.Stop(t.Context()) }()
+		<-closing
+		if err := role.Stop(t.Context()); err != nil {
+			t.Fatalf("idle stop: %v", err)
+		}
+		if err := role.Start(t.Context()); err != nil {
+			t.Fatalf("replacement during close: %v", err)
+		}
+		close(finish)
+		if err := <-stopped; !errors.Is(err, failure) || first.closes.Load() != 1 {
+			t.Fatalf("retired close: %v", err)
+		}
+		if err := series.Use(t.Context(), func(_ context.Context, selected *ownedResource) error {
+			if selected != next || selected.closes.Load() != 0 {
+				t.Fatal("wrong resource after predecessor close")
+			}
+			return nil
+		}); err != nil {
+			t.Fatalf("successor use: %v", err)
+		}
+		if err := role.Stop(t.Context()); err != nil || next.closes.Load() != 1 {
+			t.Fatalf("successor close: %v", err)
+		}
+	})
+}

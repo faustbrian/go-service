@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-No unreleased changes.
+### Added
+
+- `NewReplaceableSeries` lets components with independent clients open
+  a replacement while the previous client is still retiring.
 
 ## [3.7.0] - 2027-01-02
 

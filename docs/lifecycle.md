@@ -159,6 +159,14 @@ lifecycle:
   see them, a later idle Stop returns nil, and a fresh start is allowed
   once cleanup returns. Do not have a resource callback wait for its own
   retirement. This does not make the enclosing Service restartable.
+- For independently owned clients, `NewReplaceableSeries` detaches the
+  selected generation when Stop begins. Another Start can open a successor
+  before the retiring factory returns or its resource closes. A second Stop
+  selects only the successor, or returns nil if there is none. The original
+  Stop retains its own cleanup result unless its wait was canceled. A late
+  acquisition is discarded by its own owner. Dependencies must outlive
+  **all** generations, including ones no longer selected. Prefer
+  `NewOwnedSeries` when callbacks share state or depend on an ordered drain.
 - `Owned` is terminal. It never reopens after `Stop`; a restart needs a new
   `Owned`.
 
