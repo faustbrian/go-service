@@ -431,6 +431,17 @@ func New(
 	return server, nil
 }
 
+// HandlersDone returns a channel closed by the server when admission has
+// closed and every admitted handler has returned. It is nil without
+// WithHandlerJoin(true). Observing it does not close admission. Use WaitHandlers
+// to close admission and wait within a context budget.
+func (server *Server) HandlersDone() <-chan struct{} {
+	if server.handlers == nil {
+		return nil
+	}
+	return server.handlers.done
+}
+
 // HTTPServer returns the configured server. Callers must not mutate it after
 // Run begins. It is a borrowed pointer, not a snapshot; direct Serve, Close or
 // mutation can bypass this wrapper's lifecycle/ownership contract.

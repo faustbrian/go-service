@@ -181,6 +181,18 @@ and the context cause; it does not release ownership, and a later wait can
 establish completion. Without opt-in, `WaitHandlers` rejects the operation.
 The platform's `HTTP.JoinHandlers` composes this same owner, not a second drain.
 
+For a standalone listener on a started `Service`, use
+`role.GoHTTP("http", server, nil)` with a fresh `serverhttp.Server` built with
+`serverhttp.WithHandlerJoin(true)`. Registration takes one supervised task,
+not a second listener. On rejection the caller still owns the server. On
+success the task owns serving, connection closure and the full handler join.
+The optional failure hook can mark a failed instance unhealthy before forced close.
+A failure starts service cancellation without waiting for finalizers; the
+supervisor still owns them when a caller's shutdown allowance expires.
+Use a fresh `Shutdown` context to obtain the retained result. `Drain` alone
+does not close the listener: register `server.CloseAdmission` as a component's
+admission hook if the application wants admission withdrawn at that point.
+
 Joining does not change request cancellation policy. To preserve admitted work
 through process retirement while retaining native disconnect/forced-close
 cancellation, select `serverhttp.WithConnContext` with

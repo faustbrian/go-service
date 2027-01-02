@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-No unreleased changes.
+### Added
+
+- `Service.GoHTTP` supervises a configured HTTP server and keeps components
+  alive through handler finalization, even after a shutdown waiter times out.
+  `serverhttp.Server.HandlersDone` signals completion without closing admission.
 
 ## [3.9.0] - 2027-01-02
 

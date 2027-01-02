@@ -1680,20 +1680,10 @@ func (owner *businessOwner) run(ctx context.Context) error {
 	if !owner.config.JoinHandlers {
 		return owner.server.Run(ctx)
 	}
-	runErr := invoke("service-business-http", "run", owner.server.Run, ctx)
-	closeErr := invoke("service-business-http", "close", func(context.Context) error {
-		return owner.server.Close()
-	}, ctx)
-	_ = owner.server.CloseAdmission()
-	if runErr == nil && ctx.Err() == nil {
-		runErr = errors.New("business HTTP stopped before cancellation")
-	}
-	owner.runErr = errors.Join(runErr, closeErr)
-	// Notify the command before joining: a serving failure must start drain
-	// and its finite overall allowance even while handler cleanup is held.
-	close(owner.stopped)
-	_ = owner.server.WaitHandlers(context.Background())
-	return owner.runErr
+	return runJoinedHTTP(ctx, "service-business-http", owner.server, nil, func(err error) {
+		owner.runErr = err
+		close(owner.stopped)
+	})
 }
 
 func (owner *businessOwner) failure() error {
