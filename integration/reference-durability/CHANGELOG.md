@@ -6,6 +6,9 @@ All notable changes to this integration module are documented here.
 
 ### Changed
 
+- Exercise two Scheduler v4 replicas with the PostgreSQL v5 lease store,
+  a caller-owned PostgreSQL v3 pool and Queue v2 Valkey Streams. Keep the
+  Outbox, recovery and version-skew scenarios on their Queue v1 contracts.
 - Adopt public Outbox v2.0.0 and its queue adapter v2.0.0 in both normal
   staging and fresh-process recovery, preserving transaction and queue
   lifecycle ownership. This internal harness remains non-releasable.
