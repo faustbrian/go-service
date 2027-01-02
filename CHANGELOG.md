@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+No unreleased changes.
+
+## [3.10.0] - 2027-01-02
+
 ### Added
 
 - `Service.GoHTTP` supervises a configured HTTP server and keeps components
@@ -584,7 +588,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Record the green hosted complete gate, security scan, and six-platform
   compatibility matrix on the final pre-release implementation.
 
-[Unreleased]: https://github.com/faustbrian/go-service/compare/v3.9.0...HEAD
+[Unreleased]: https://github.com/faustbrian/go-service/compare/v3.10.0...HEAD
+[3.10.0]: https://github.com/faustbrian/go-service/compare/v3.9.0...v3.10.0
 [3.9.0]: https://github.com/faustbrian/go-service/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/faustbrian/go-service/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/faustbrian/go-service/compare/v3.6.0...v3.7.0
