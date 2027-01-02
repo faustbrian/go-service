@@ -17,12 +17,15 @@ import (
 	"time"
 
 	golibpostgres "github.com/faustbrian/go-postgres/v2"
+	postgres "github.com/faustbrian/go-postgres/v3"
 	"github.com/faustbrian/go-queue"
 	"github.com/faustbrian/go-queue/core"
+	scheduledcore "github.com/faustbrian/go-queue/v2/core"
+	scheduledstream "github.com/faustbrian/go-queue/v2/valkeystream"
 	"github.com/faustbrian/go-queue/valkeystream"
-	scheduler "github.com/faustbrian/go-scheduler/v2"
-	schedulerqueue "github.com/faustbrian/go-scheduler/v2/adapters/queue"
-	schedulerpostgres "github.com/faustbrian/go-scheduler/v2/postgres"
+	schedulerpostgres "github.com/faustbrian/go-scheduler/postgres/v5"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	schedulerqueue "github.com/faustbrian/go-scheduler/v4/adapters/queue"
 	outboxqueue "github.com/faustbrian/go-transactional-outbox/adapters/queue/v2"
 	outbox "github.com/faustbrian/go-transactional-outbox/v2"
 	outboxpostgres "github.com/faustbrian/go-transactional-outbox/v2/postgres"
@@ -39,20 +42,32 @@ import (
 func TestSchedulerPostgresLeaseDispatchesToDurableQueue(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
-	pool, schema := causalPool(t, ctx)
+	pool, schema := causalSchema(t, ctx)
 	migration, err := schedulerpostgres.SchemaMigrationFor(schema)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Raw().Exec(ctx, migration.Up); err != nil {
+	if _, err := pool.Exec(ctx, migration.Up); err != nil {
 		t.Fatal(err)
 	}
-	leases, err := schedulerpostgres.NewWithSchema(pool.Raw(), schema)
+	leases, err := schedulerpostgres.NewStoreWithSchema(pool, schema)
 	if err != nil {
 		t.Fatal(err)
 	}
 	stream := "reference-scheduler-" + schema
-	publisher := causalPublisher(t, stream)
+	address := os.Getenv("VALKEY_ADDRESS")
+	publisher, err := scheduledstream.NewPublisherE(
+		scheduledstream.WithAddress(address), scheduledstream.WithStreamName(stream),
+		scheduledstream.WithMaxLength(128),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := publisher.Shutdown(); err != nil {
+			t.Errorf("close scheduler publisher: %v", err)
+		}
+	})
 	dispatcher, err := schedulerqueue.New(publisher)
 	if err != nil {
 		t.Fatal(err)
@@ -97,7 +112,20 @@ func TestSchedulerPostgresLeaseDispatchesToDurableQueue(t *testing.T) {
 			t.Fatal("scheduler ticks did not join before the deadline")
 		}
 	}
-	worker := causalWorker(t, stream, "scheduled", nil)
+	worker, err := scheduledstream.NewWorkerE(
+		scheduledstream.WithAddress(address), scheduledstream.WithStreamName(stream),
+		scheduledstream.WithGroup("causal-edge"), scheduledstream.WithConsumer("scheduled"),
+		scheduledstream.WithMaxLength(128), scheduledstream.WithRequestTimeout(5*time.Second),
+		scheduledstream.WithReclaim(100*time.Millisecond, 100*time.Millisecond, 16),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := worker.Shutdown(); err != nil {
+			t.Errorf("close scheduler worker: %v", err)
+		}
+	})
 	delivery, err := worker.Request()
 	if err != nil {
 		t.Fatal(err)
@@ -115,7 +143,7 @@ func TestSchedulerPostgresLeaseDispatchesToDurableQueue(t *testing.T) {
 	var owners int
 	var owner string
 	var fence int64
-	if err := pool.Raw().QueryRow(ctx,
+	if err := pool.QueryRow(ctx,
 		"SELECT count(*), min(owner), min(fencing_token) FROM "+pgx.Identifier{schema, "scheduler_leases"}.Sanitize()+" WHERE lease_key = $1",
 		"occurrence:"+occurrence.IdempotencyKey).Scan(&owners, &owner, &fence); err != nil {
 		t.Fatal(err)
@@ -124,8 +152,17 @@ func TestSchedulerPostgresLeaseDispatchesToDurableQueue(t *testing.T) {
 		(owner != "replica-a" && owner != "replica-b") {
 		t.Fatalf("persisted ownership differs: rows=%d owner=%q fence=%d", owners, owner, fence)
 	}
-	acknowledgeCausalTask(t, delivery)
-	assertCausalSettlement(t, ctx, worker, 0)
+	acknowledger, ok := delivery.(scheduledcore.Acknowledger)
+	if !ok || !acknowledger.AcknowledgementRequired() {
+		t.Fatal("scheduled delivery did not require acknowledgement")
+	}
+	if err := acknowledger.Ack(); err != nil {
+		t.Fatal(err)
+	}
+	stats, err := worker.Stats(ctx)
+	if err != nil || stats.Acknowledged != 1 || stats.Reclaimed != 0 || stats.Pending != 0 || !stats.LagKnown || stats.Lag != 0 {
+		t.Fatalf("scheduled delivery settlement = %#v, %v", stats, err)
+	}
 	for _, runner := range runners {
 		if err := runner.Drain(ctx); err != nil {
 			t.Fatal(err)
@@ -335,7 +372,7 @@ func TestDurableOutboxQueueReclaimDeliversWebhookHTTP(t *testing.T) {
 	}
 }
 
-func causalPool(t *testing.T, ctx context.Context) (*golibpostgres.Pool, string) {
+func causalSchema(t *testing.T, ctx context.Context) (*postgres.Pool, string) {
 	t.Helper()
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" || os.Getenv("VALKEY_ADDRESS") == "" {
@@ -346,8 +383,8 @@ func causalPool(t *testing.T, ctx context.Context) (*golibpostgres.Pool, string)
 		t.Fatal(err)
 	}
 	schema := "reference_edge_" + token
-	admin, err := golibpostgres.Connect(ctx, golibpostgres.Config{
-		DSN: dsn, ResolveDSN: resolvePostgresDSN, StartupPolicy: golibpostgres.StartupPing,
+	admin, err := postgres.Connect(ctx, postgres.Config{
+		DSN: dsn, ResolveDSN: postgres.ResolveNativeDSN, StartupPolicy: postgres.StartupPing,
 		MaxConns: 2, AcquireTimeout: 5 * time.Second, PingTimeout: 5 * time.Second, ShutdownTimeout: 5 * time.Second,
 	})
 	if err != nil {
@@ -356,16 +393,23 @@ func causalPool(t *testing.T, ctx context.Context) (*golibpostgres.Pool, string)
 	t.Cleanup(func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cleanupCancel()
-		_, dropErr := admin.Raw().Exec(cleanupCtx, "DROP SCHEMA IF EXISTS "+pgx.Identifier{schema}.Sanitize()+" CASCADE")
+		_, dropErr := admin.Exec(cleanupCtx, "DROP SCHEMA IF EXISTS "+pgx.Identifier{schema}.Sanitize()+" CASCADE")
 		if err := errors.Join(dropErr, admin.Shutdown(cleanupCtx)); err != nil {
 			t.Errorf("clean isolated schema: %v", err)
 		}
 	})
-	if _, err := admin.Raw().Exec(ctx, "CREATE SCHEMA "+pgx.Identifier{schema}.Sanitize()); err != nil {
+	if _, err := admin.Exec(ctx, "CREATE SCHEMA "+pgx.Identifier{schema}.Sanitize()); err != nil {
 		t.Fatal(err)
 	}
+	return admin, schema
+}
+
+// The Outbox v2 store still needs a native pool with a schema-local search path.
+func causalPool(t *testing.T, ctx context.Context) (*golibpostgres.Pool, string) {
+	t.Helper()
+	_, schema := causalSchema(t, ctx)
 	pool, err := golibpostgres.Connect(ctx, golibpostgres.Config{
-		DSN: dsn, StartupPolicy: golibpostgres.StartupPing, MaxConns: 4,
+		DSN: os.Getenv("DATABASE_URL"), StartupPolicy: golibpostgres.StartupPing, MaxConns: 4,
 		AcquireTimeout: 5 * time.Second, PingTimeout: 5 * time.Second, ShutdownTimeout: 5 * time.Second,
 		ResolveDSN: func(ctx context.Context, dsn string) (*golibpostgres.PoolConfig, error) {
 			config, err := resolvePostgresDSN(ctx, dsn)

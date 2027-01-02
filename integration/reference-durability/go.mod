@@ -6,9 +6,12 @@ require (
 	github.com/faustbrian/go-idempotency/v2 v2.0.2
 	github.com/faustbrian/go-migrations/v2 v2.0.0
 	github.com/faustbrian/go-postgres/v2 v2.1.0
+	github.com/faustbrian/go-postgres/v3 v3.9.0
 	github.com/faustbrian/go-queue v1.1.5
 	github.com/faustbrian/go-queue/adapters/service v1.1.0
-	github.com/faustbrian/go-scheduler/v2 v2.0.3
+	github.com/faustbrian/go-queue/v2 v2.8.0
+	github.com/faustbrian/go-scheduler/postgres/v5 v5.0.0
+	github.com/faustbrian/go-scheduler/v4 v4.0.0
 	github.com/faustbrian/go-service v1.1.4
 	github.com/faustbrian/go-transactional-outbox/adapters/queue/v2 v2.1.0
 	github.com/faustbrian/go-transactional-outbox/v2 v2.1.2

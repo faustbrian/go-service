@@ -4,35 +4,31 @@ This maintained non-production module exercises the go-* PostgreSQL and Valkey
 durability stack through public APIs. It is assurance infrastructure, not a
 deployable product or an application dependency.
 
-Normal staging and fresh-process recovery select the published Outbox v2.0.0
-envelope, PostgreSQL writer and relay together with its queue adapter v2.0.0.
-The queue supplier remains at the harness's existing v1.1.2 selection. These
-nominal contracts compose with the existing Idempotency v2 adapter without
-changing transaction or lifecycle ownership; no Service root release is needed.
+Normal staging and fresh-process recovery use Outbox v2 and its queue adapter
+with Queue v1 and PostgreSQL v2. The hosted durability check also covers two
+directed public edges:
 
-The selected hosted durability check also covers two directed public edges.
-Scheduler v2.0.2 replicas share its own PostgreSQL occurrence lease and dispatch
-one canonical occurrence through Queue's existing Valkey Streams supplier.
-Separately, a committed Outbox intent reaches Webhook v3.0.0 through the durable
-queue: a real loopback HTTP 503 receives one attempt and no acknowledgement;
-consumer replacement reclaims identical bytes, HTTP 204 succeeds, and explicit
-acknowledgement leaves no pending or lagging work. This is at-least-once delivery,
-not atomic HTTP/SQL commit or an exactly-once webhook guarantee.
+- Two Scheduler v4 replicas share an occurrence lease through Scheduler's
+  PostgreSQL v5 store. The fixture passes the PostgreSQL v3 pool directly to
+  the store and applies its migration in the same isolated schema. Scheduler's
+  queue adapter dispatches through a native Queue v2 Valkey Streams publisher.
+  A Queue v2 worker checks the occurrence, payload, owner and fencing token
+  against the schedule and persisted lease before acknowledging the delivery.
+- A committed Outbox intent reaches Webhook v3 through Queue v1. A real
+  loopback HTTP 503 receives one attempt and no acknowledgement. A replacement
+  consumer reclaims identical bytes, HTTP 204 succeeds, and explicit
+  acknowledgement leaves no pending or lagging work. This is at-least-once
+  delivery, not atomic HTTP/SQL commit or an exactly-once webhook guarantee.
 
-These additions retain the existing direct Queue, PostgreSQL, Migrations,
-Idempotency and Outbox versions. Scheduler necessarily raises shared Service,
-Correlation, Identifier and telemetry/network versions through Go's normal
-minimal version selection. Earlier runtime evidence for the previous dependency
-cohort does not qualify this changed build list; the hosted check executes all
-three selected scenarios with the race detector against the existing
-digest-pinned fixtures. External
-Lease v2 is not part of Scheduler's own lease port, and no unrelated library
-permutation or destructive recovery campaign is selected.
+The two queue scenarios use separate streams, not a cross-major delivery
+protocol. The hosted check runs all three scenarios with the race detector
+against digest-pinned fixtures. The module's `go.mod` selects the released
+versions; the historical Queue skew campaign below pins its own consumers.
 
-PostgreSQL v2 configuration uses an explicit fixture-owned pgx resolver,
-including any native environment and TLS-file acquisition. Startup ping remains
-explicitly enabled so the scenario still fails before work on unavailable
-database dependencies; pool shutdown remains owned by the scenario.
+Both PostgreSQL pool generations opt in to native pgx configuration, including
+environment and TLS-file acquisition, and ping during startup. The fixture owns
+pool shutdown. Each directed edge uses a fresh schema; the Outbox store retains
+the PostgreSQL v2 native pool and schema search path it requires.
 
 The executable scenario is intentionally bounded to PostgreSQL migrations,
 rollback isolation and atomic commit of business, idempotency-completion, and
