@@ -150,6 +150,15 @@ lifecycle:
   observe an expired deadline. A canceled Service.Shutdown waiter or a later
   component Stop can return early without abandoning the underlying cleanup.
   A subsequent Shutdown can still observe the retained result.
+- For a component that needs to restart, use `NewOwnedSeries` with the
+  same config. The series selects a fresh terminal owner for each successful
+  start. Calls selected on a retiring owner never move to its replacement.
+  Stop cancels a pending open, waits for admitted calls and releases the
+  resource before allowing another start. A canceled second waiter can
+  return early. Close errors belong to that generation: concurrent waiters
+  see them, a later idle Stop returns nil, and a fresh start is allowed
+  once cleanup returns. Do not have a resource callback wait for its own
+  retirement. This does not make the enclosing Service restartable.
 - `Owned` is terminal. It never reopens after `Stop`; a restart needs a new
   `Owned`.
 
