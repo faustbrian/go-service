@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-No unreleased changes.
+### Added
+
+- `Owned.Use` keeps a resource open through a synchronous operation.
+  Stop rejects new users immediately and delays Close until admitted
+  operations finish, even if a stop waiter cancels.
 
 ## [3.5.0] - 2026-12-27
 

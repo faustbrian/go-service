@@ -187,6 +187,139 @@ func TestOwnedRejectsNilContexts(t *testing.T) {
 	}
 }
 
+func TestOwnedUseDrainsBeforeClose(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx := t.Context()
+		closeErr := errors.New("shutdown failed")
+		resource := &ownedResource{close: func(cleanup context.Context) error {
+			if _, ok := cleanup.Deadline(); !ok || !errors.Is(cleanup.Err(), context.Canceled) {
+				t.Error("close lost the stop context or cleanup deadline")
+			}
+			return closeErr
+		}}
+		owner, err := service.NewOwned(service.OwnedConfig[*ownedResource]{
+			Name: "issuer", Open: func(context.Context) (*ownedResource, error) { return resource, nil },
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		reject := func(context.Context, *ownedResource) error {
+			t.Error("admitted a call outside the resource lifetime")
+			return nil
+		}
+		if err := owner.Use(ctx, reject); !errors.Is(err, service.ErrResourceNotStarted) {
+			t.Fatalf("use before start: %v", err)
+		}
+		var dependencyClosed atomic.Bool
+		dependency := service.Component{Name: "database", Stop: func(context.Context) error {
+			dependencyClosed.Store(true)
+			return nil
+		}}
+		runtime, err := service.New(service.Config{Components: []service.Component{dependency, owner.Component()}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := runtime.Start(ctx); err != nil {
+			t.Fatal(err)
+		}
+		// Each admitted call waits for its own release. Both must enter
+		// before Stop withdraws the resource.
+		first, second := make(chan struct{}), make(chan struct{})
+		entered := make(chan struct{}, 2)
+		results := make(chan error, 2)
+		failure := errors.New("operation failed")
+		for _, release := range []chan struct{}{first, second} {
+			go func() {
+				results <- owner.Use(ctx, func(call context.Context, current *ownedResource) error {
+					if call != ctx || current != resource {
+						t.Error("call lost its context or resource")
+					}
+					entered <- struct{}{}
+					<-release
+					return failure
+				})
+			}()
+		}
+		<-entered
+		<-entered
+		stopped := make(chan error, 1)
+		stopCtx, cancel := context.WithCancelCause(ctx)
+		defer cancel(nil)
+		go func() { stopped <- runtime.Shutdown(stopCtx) }()
+		synctest.Wait()
+		if err := owner.Use(ctx, reject); !errors.Is(err, service.ErrResourceClosed) {
+			t.Fatalf("use during drain: %v", err)
+		}
+		if _, err := owner.Current(); !errors.Is(err, service.ErrResourceClosed) {
+			t.Fatalf("still published during drain: %v", err)
+		}
+		close(first)
+		if err := <-results; !errors.Is(err, failure) {
+			t.Fatal(err)
+		}
+		cause := errors.New("stop budget exhausted")
+		cancel(cause)
+		if err := <-stopped; !errors.Is(err, cause) || resource.closes.Load() != 0 {
+			t.Fatalf("stop while borrowed: %v, closes %d", err, resource.closes.Load())
+		}
+		synctest.Wait()
+		if runtime.State() == service.StateStopped || dependencyClosed.Load() {
+			t.Error("canceled waiter allowed cleanup to pass an active operation")
+		}
+		close(second)
+		if err := <-results; !errors.Is(err, failure) {
+			t.Fatal(err)
+		}
+		if err := runtime.Shutdown(ctx); !errors.Is(err, closeErr) || resource.closes.Load() != 1 || !dependencyClosed.Load() {
+			t.Fatalf("retained stop: %v, closes %d", err, resource.closes.Load())
+		}
+	})
+}
+
+func TestOwnedUseReleasesAfterPanic(t *testing.T) {
+	t.Parallel()
+	resource := &ownedResource{}
+	owner, err := service.NewOwned(service.OwnedConfig[*ownedResource]{
+		Name: "issuer", Open: func(context.Context) (*ownedResource, error) { return resource, nil },
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := t.Context()
+	component := owner.Component()
+	if err := component.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	fail := func(context.Context, *ownedResource) error { panic("operation") }
+	for name, input := range map[string]struct {
+		ctx context.Context
+		fn  func(context.Context, *ownedResource) error
+	}{
+		"missing operation": {ctx: ctx},
+		"missing context":   {fn: fail},
+	} {
+		if err := owner.Use(input.ctx, input.fn); !errors.Is(err, service.ErrInvalidConfig) {
+			t.Fatalf("%s: %v", name, err)
+		}
+	}
+	canceled, cancel := context.WithCancel(ctx)
+	cancel()
+	if err := owner.Use(canceled, fail); !errors.Is(err, context.Canceled) {
+		t.Fatalf("use with canceled context: %v", err)
+	}
+	func() {
+		defer func() {
+			if recover() != "operation" {
+				t.Error("operation panic did not propagate")
+			}
+		}()
+		_ = owner.Use(ctx, fail)
+	}()
+	if err := component.Stop(ctx); err != nil || resource.closes.Load() != 1 {
+		t.Fatalf("stop after panic: %v, closes %d", err, resource.closes.Load())
+	}
+}
+
 func TestOwnedStopBeforeStartIsTerminal(t *testing.T) {
 	var opens atomic.Int32
 	owned, err := service.NewOwned(service.OwnedConfig[*ownedResource]{
